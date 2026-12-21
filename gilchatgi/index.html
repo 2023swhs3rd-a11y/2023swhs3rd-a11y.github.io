@@ -119,6 +119,34 @@
   .pv-warn { margin: 0 6px 12px; padding: 10px 12px; border-radius: 10px; font-size: .88rem; font-weight: 600; color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--bon-card)); }
   .pv-btns { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bon-card); border-top: 1px solid var(--bon-line); }
   .pv-btns .btn { margin: 0; }
+  .pv-tabs { display: flex; gap: 6px; margin-top: 10px; }
+  .pv-tabs button { flex: 1; padding: 9px; border: 1px solid var(--bon-line); border-radius: 999px; background: var(--bon-bg); color: var(--bon-muted); font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; }
+  .pv-tabs button[aria-selected=true] { background: var(--bon-accent); border-color: var(--bon-accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .pv-tabs button[aria-selected=true] { color: #1e1b4b; } }
+  /* 한 눈에 보기 */
+  .sm-score { margin: 0 6px 12px; padding: 12px 14px; border-radius: 12px; background: var(--bon-card); border: 1px solid var(--bon-line); }
+  .sm-score p { margin: 0; font-weight: 700; color: var(--bon-text); }
+  .sm-score .bar { height: 8px; border-radius: 4px; background: var(--bon-soft); margin: 8px 0; overflow: hidden; }
+  .sm-score .bar i { display: block; height: 100%; background: var(--bon-accent); }
+  .sm-score small { display: block; color: var(--bon-muted); font-size: .82rem; }
+  .sm-miss { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .sm-miss span { font-size: .78rem; padding: 2px 8px; border-radius: 999px; border: 1px dashed var(--bon-line); color: var(--bon-muted); }
+  .sm-sec { margin: 0 6px 10px; padding: 12px 14px; border-radius: 12px; background: var(--bon-card); border: 1px solid var(--bon-line); }
+  .sm-sec header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .sm-sec h3 { margin: 0; font-size: 1rem; }
+  .sm-edit { flex: none; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--bon-accent); background: transparent; color: var(--bon-accent); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+  .sm-sec dl { display: grid; grid-template-columns: 7.2em 1fr; gap: 5px 10px; margin: 0; font-size: .92rem; }
+  .sm-sec dt { color: var(--bon-muted); }
+  .sm-sec dd { margin: 0; color: var(--bon-text); font-weight: 600; white-space: pre-line; }
+  .sm-sec dd.long { font-weight: 400; line-height: 1.55; }
+  .sm-sec dd small { color: var(--bon-muted); font-weight: 400; }
+  .sm-none { color: var(--bon-muted) !important; font-weight: 400 !important; }
+  @media (max-width: 420px) { .sm-sec dl { grid-template-columns: 1fr; gap: 0; } .sm-sec dd { margin-bottom: 8px; } }
+  table.sm-mock { width: 100%; border-collapse: collapse; font-size: .82rem; text-align: center; margin-top: 4px; }
+  .sm-mock th, .sm-mock td { padding: 5px 2px; border-bottom: 1px solid var(--bon-line); }
+  .sm-mock thead th { color: var(--bon-muted); font-weight: 600; }
+  .sm-mock tbody th { color: var(--bon-text); }
+  .sm-mock td.w { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); font-weight: 700; }
   .card { background: var(--bon-card); border: 1px solid var(--bon-line); border-radius: var(--bon-radius); box-shadow: var(--bon-shadow); padding: 18px 20px; }
 </style>
 </head>
@@ -151,7 +179,7 @@
   <p class="state" id="state" aria-live="polite">신청 기간: 2026.12.28.(월) 17:00 ~</p>
 
   <form id="form" novalidate>
-    <fieldset>
+    <fieldset id="fs1">
       <legend>① 기본 정보</legend>
       <div class="grid">
         <label class="f">학번 (5자리)<span class="req">*</span>
@@ -180,7 +208,7 @@
       </div>
     </fieldset>
 
-    <fieldset>
+    <fieldset id="fs2">
       <legend>② 진로 희망</legend>
       <div class="grid">
         <label class="f">희망 직업 및 계열
@@ -194,7 +222,7 @@
       <div id="univs"></div>
     </fieldset>
 
-    <fieldset>
+    <fieldset id="fs3">
       <legend>③ 성적 <small>빈 칸으로 두어도 됩니다</small></legend>
       <p class="f" style="margin:0 0 6px;font-weight:700;color:var(--bon-text)">내신 평균 등급 (5등급제)</p>
       <div class="grid">
@@ -212,13 +240,13 @@
       <div id="mocks"></div>
     </fieldset>
 
-    <fieldset>
+    <fieldset id="fs4">
       <legend>④ 선택(예정) 과목 <small>수학·사회·과학 위주, 해당하는 것 모두</small></legend>
       <span class="hint" style="margin:-6px 0 4px">1학년은 2·3학년에 들을 예정인 과목, 2학년은 듣고 있거나 3학년에 들을 예정인 과목을 고르세요.</span>
       <div id="subjects"></div>
     </fieldset>
 
-    <fieldset>
+    <fieldset id="fs5">
       <legend>⑤ 나에 대해</legend>
       <label class="f">자신의 강점 <span class="count" data-for="strong"></span>
         <textarea id="strong" maxlength="1000" placeholder="예) 생명과학 실험 보고서를 꼼꼼히 쓰고, 동아리에서 탐구 주제를 스스로 정해 왔습니다."></textarea>
@@ -232,14 +260,14 @@
       </label>
     </fieldset>
 
-    <fieldset>
+    <fieldset id="fs6">
       <legend>⑥ 동의 및 제출</legend>
       <label class="chk">
         <input type="checkbox" id="agree">
         <span><b>(필수)</b> 길찾기 상담을 위해 이 신청서와 학교생활기록부, 성적 자료 등이 <b>상담 교사에게 일시적으로 제공</b>될 수 있으며, <b>상담 종료 후 파기</b>된다는 것에 동의합니다. 동의하지 않으면 상담을 신청할 수 없습니다.</span>
       </label>
       <label class="hp" aria-hidden="true">비워 두세요 <input type="text" id="website" tabindex="-1" autocomplete="off"></label>
-      <button class="btn" id="submit" type="submit">신청서 제출</button>
+      <button class="btn" id="submit" type="submit">작성 내용 확인하고 제출</button>
       <p class="msg" id="msg" role="alert"></p>
       <p class="draft"><span id="draftinfo">작성 중인 내용은 이 기기에 자동 저장됩니다.</span> <button type="button" class="linkbtn" id="clear">이 기기에서 지우기</button></p>
     </fieldset>
@@ -269,8 +297,13 @@
 </main>
 
 <dialog id="preview" aria-labelledby="pv-h">
-  <div class="pv-head"><h2 id="pv-h">제출 전 미리보기</h2><p>상담 선생님께 이런 상담카드로 전달됩니다. 빠진 곳이 없는지 확인하세요.</p></div>
-  <div class="pv-body"><p class="pv-warn" id="pv-warn" hidden></p><div id="pv-card"></div></div>
+  <div class="pv-head"><h2 id="pv-h">제출 전 작성 내용 확인</h2><p>적은 내용을 한 눈에 확인하고, 고칠 곳은 [고치기]를 누르세요.</p>
+    <div class="pv-tabs" role="tablist">
+      <button type="button" role="tab" id="tab-sum" aria-selected="true" aria-controls="pv-sum">한 눈에 보기</button>
+      <button type="button" role="tab" id="tab-card" aria-selected="false" aria-controls="pv-card">상담카드 모양</button>
+    </div>
+  </div>
+  <div class="pv-body"><p class="pv-warn" id="pv-warn" hidden></p><div id="pv-sum" role="tabpanel" aria-labelledby="tab-sum"></div><div id="pv-card" role="tabpanel" aria-labelledby="tab-card" hidden></div></div>
   <div class="pv-btns">
     <button class="btn ghost" type="button" id="pv-no">더 고치기</button>
     <button class="btn" type="button" id="pv-yes">이대로 제출</button>
@@ -483,8 +516,59 @@
     return '';
   }
 
+  /* ───── 제출 전 한 눈에 보기 ───── */
+  const show = v => (v === undefined || v === null || String(v).trim() === '') ? '<span class="sm-none">미작성</span>' : esc(v);
+  const sec = (n, title, body) => `<section class="sm-sec"><header><h3>${title}</h3><button type="button" class="sm-edit" data-fs="fs${n}">고치기</button></header>${body}</section>`;
+  function summary(d) {
+    const univ = d.univ.filter(u => u.u || u.m || u.t);
+    const subj = Object.entries(d.subjects).filter(([, l]) => l.length);
+    const months = MONTHS.filter(m => Object.values(d.mock[m] || {}).some(v => v !== ''));
+    // 선발 때 "성실히 작성"을 보므로, 비워 둔 선택 항목을 알려 준다
+    const items = [['희망 직업·계열', d.job], ['희망 대학', univ.length], ['내신 주요교과', d.gpaMain], ['내신 전교과', d.gpaAll],
+      ['모의고사', months.length], ['선택(예정) 과목', subj.length], ['강점', d.strong], ['보완할 점', d.weak]];
+    const done = items.filter(([, v]) => v && String(v).trim() !== '' && v !== 0).length;
+    const miss = items.filter(([, v]) => !(v && String(v).trim() !== '' && v !== 0)).map(([n]) => n);
+    const mockTable = !months.length ? '<p class="sm-none" style="margin:0">미작성</p>' : `<table class="sm-mock"><thead><tr><th></th>${MOCK_ROWS.map(([n]) => `<th>${n.replace('통합', '통합<br>')}</th>`).join('')}</tr></thead><tbody>${
+      months.map(m => `<tr><th>${m}</th>${MOCK_ROWS.map(([, a, b]) => {
+        const o = d.mock[m] || {}, p = a ? o[a] : '', g = o[b];
+        if (!p && !g) return '<td>-</td>';
+        const w = a && p && g && !GilCard.gradeFits(p, g);
+        return `<td${w ? ' class="w"' : ''}>${a ? `${p || '-'}/` : ''}${g || '-'}${w ? '⚠' : ''}</td>`;
+      }).join('')}</tr>`).join('')}</tbody></table><small class="hint">백분위/등급 (영어는 등급)</small>`;
+    return `<div class="sm-score"><p>선택 항목 ${done} / ${items.length} 작성</p><div class="bar"><i style="width:${done / items.length * 100}%"></i></div>
+        <small>신청이 많으면 <b>성실히 작성한 학생</b>을 우선 선발합니다. 비어 있는 항목도 아는 만큼 채워 보세요.</small>
+        ${miss.length ? `<div class="sm-miss">${miss.map(n => `<span>${esc(n)} 미작성</span>`).join('')}</div>` : ''}</div>
+      ${sec(1, '① 기본 정보', `<dl><dt>학번·이름</dt><dd>${esc(d.sid)} ${esc(d.name)} <small>(${esc(d.sid[0])}학년)</small></dd>
+        <dt>학생 연락처</dt><dd>${esc(d.sphone)}</dd><dt>학부모 연락처</dt><dd>${show(d.pphone)}</dd>
+        <dt>상담 참여</dt><dd>${d.attend === 'both' ? '학생 + 학부모' : '학생만'}</dd></dl>`)}
+      ${sec(2, '② 진로 희망', `<dl><dt>희망 직업·계열</dt><dd>${show(d.job)}</dd><dt>특별전형</dt><dd>${show(d.special)}</dd>
+        <dt>희망 대학</dt><dd>${univ.length ? univ.map((u, i) => `${i + 1}. ${[u.u, u.m, u.t].map(x => x ? esc(x) : '-').join(' · ')}`).join('\n') : show('')}</dd></dl>`)}
+      ${sec(3, '③ 성적', `<dl><dt>내신 (5등급제)</dt><dd>주요교과 ${show(d.gpaMain)} · 전교과 ${show(d.gpaAll)}</dd></dl>
+        <p style="margin:10px 0 2px;font-size:.88rem;color:var(--bon-muted)">모의고사</p>${mockTable}`)}
+      ${sec(4, '④ 선택(예정) 과목', subj.length ? `<dl>${subj.map(([g, l]) => `<dt>${esc(g)}</dt><dd>${l.map(esc).join(', ')}</dd>`).join('')}</dl>` : '<p class="sm-none" style="margin:0">고르지 않음</p>')}
+      ${sec(5, '⑤ 나에 대해', `<dl><dt>강점</dt><dd class="long">${show(d.strong)}</dd><dt>보완할 점</dt><dd class="long">${show(d.weak)}</dd>
+        <dt>질문 <small>(${d.question.length}자)</small></dt><dd class="long">${esc(d.question)}</dd></dl>`)}
+      ${sec(6, '⑥ 동의', '<dl><dt>자료 제공</dt><dd>동의함</dd></dl>')}`;
+  }
+  function tab(which) {
+    const card = which === 'card';
+    $('tab-sum').setAttribute('aria-selected', String(!card)); $('tab-card').setAttribute('aria-selected', String(card));
+    $('pv-sum').hidden = card; $('pv-card').hidden = !card;
+    if (card) GilCard.fit($('pv-card'));
+  }
+  $('tab-sum').addEventListener('click', () => tab('sum'));
+  $('tab-card').addEventListener('click', () => tab('card'));
+  $('pv-sum').addEventListener('click', e => {
+    const b = e.target.closest('.sm-edit'); if (!b) return;
+    $('preview').close();
+    const fs = $(b.dataset.fs);
+    fs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const first = fs.querySelector('input:not([type=hidden]):not([disabled]), textarea');
+    if (first) setTimeout(() => first.focus({ preventScroll: true }), 350);
+  });
+
   let busy = false;
-  // 제출 전에 상담 선생님이 받을 카드 모양을 보여 준다
+  // 제출 전에 작성 내용을 한 눈에 보여 준다(상담카드 모양으로도 볼 수 있다)
   $('form').addEventListener('submit', e => {
     e.preventDefault();
     if (busy) return;
@@ -495,9 +579,10 @@
     const warns = mockWarn();
     $('pv-warn').hidden = !warns.length;
     $('pv-warn').textContent = warns.length ? `⚠ 모의고사 백분위와 등급이 맞지 않아 보이는 칸이 있습니다(${warns.join(' / ')}). 성적표와 같다면 그대로 제출해도 됩니다.` : '';
+    $('pv-sum').innerHTML = summary(d);
     $('pv-card').innerHTML = GilCard.wrap(GilCard.render(d));
+    tab('sum');
     $('preview').showModal();
-    GilCard.fit($('pv-card'));
     $('preview').scrollTop = 0;
   });
   $('pv-no').addEventListener('click', () => $('preview').close());
@@ -526,7 +611,7 @@
     } catch (err) {
       fail('net');
     } finally {
-      busy = false; $('submit').disabled = false; $('submit').textContent = '신청서 제출';
+      busy = false; $('submit').disabled = false; $('submit').textContent = '작성 내용 확인하고 제출';
     }
   });
 
