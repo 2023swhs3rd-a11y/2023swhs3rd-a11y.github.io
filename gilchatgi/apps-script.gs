@@ -15,6 +15,10 @@
  * - 자료 제공(상담신청서·성적·학교생활기록부를 상담교사에게 일시 제공, 상담 후 파기)에 동의해야 받는다.
  * - 상담 참여는 "학생만" 또는 "학생+학부모"만 받는다(학부모만 참여는 받지 않는다).
  * - 내신은 5등급제(1.00~5.00)만, 모의고사는 3·6·9·10월만 받고 빈 칸을 허용한다.
+ *   모의고사는 국어·수학·통합사회·통합과학은 백분위/등급, 영어는 등급만 받는다(원점수 받지 않음).
+ * - 상담카드: 시트 메뉴 [길찾기 상담 › 상담카드 열기]가 열쇠 붙은 cards.html 주소를 열어 준다.
+ *   카드 자료는 열쇠가 맞을 때만 내보내며, 연락처는 카드에 넣지 않는다.
+ *   코드를 고친 뒤에는 배포 › 배포 관리 › 수정 › 버전: 새 버전 으로 다시 배포해야 반영된다.
  * - [설정] 탭의 "결과 공개"를 Y로 바꾸면, 학생이 "내 신청 확인"에서 [신청] 탭의 선발·상담 시각·장소를 볼 수 있다.
  */
 
@@ -34,6 +38,45 @@ const HEADER = [
 // 학생이 덮어써도 지우지 않는 선생님 칸(선발~비고)
 const TEACHER_COLS = 5;
 const COL = Object.fromEntries(HEADER.map((h, i) => [h, i + 1]));
+const CARDS_URL = 'https://2023swhs3rd-a11y.github.io/gilchatgi/cards.html';
+// 모의고사 칸 이름(카드·시트 공통). 영어는 등급만
+const MOCK_KEYS = [['국', 'kor_p', 'kor_g'], ['수', 'math_p', 'math_g'], ['영', null, 'eng_g'], ['통사', 't1_p', 't1_g'], ['통과', 't2_p', 't2_g']];
+
+/* ───────── 시트 메뉴 ───────── */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('길찾기 상담')
+    .addItem('상담카드 열기(미리보기·인쇄·PDF)', 'openCards')
+    .addSeparator()
+    .addItem('상담카드 열쇠 새로 만들기', 'resetCardKey')
+    .addToUi();
+}
+
+function openCards() {
+  const url = CARDS_URL + '#k=' + cardKey_();
+  const html = HtmlService.createHtmlOutput(
+    '<div style="font-family:sans-serif;font-size:14px;line-height:1.6">' +
+    '<p>아래 단추를 누르면 새 탭에서 상담카드가 열립니다. [신청] 탭의 <b>선발</b>에 체크한 학생과 상담 시각·장소·교사가 카드에 들어갑니다.</p>' +
+    '<p><a href="' + url + '" target="_blank" rel="noopener" style="display:inline-block;padding:10px 16px;background:#4338ca;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">상담카드 열기</a></p>' +
+    '<p style="color:#6b7280;font-size:12px">이 주소에는 열쇠가 들어 있습니다. 다른 사람에게 보내지 마세요. 새어 나갔다면 메뉴의 "열쇠 새로 만들기"를 누르세요.</p></div>'
+  ).setWidth(420).setHeight(230);
+  SpreadsheetApp.getUi().showModalDialog(html, '상담카드');
+}
+
+function resetCardKey() {
+  PropertiesService.getScriptProperties().deleteProperty('CARD_KEY');
+  cardKey_();
+  SpreadsheetApp.getUi().alert('새 열쇠를 만들었습니다. 이전 주소로는 더 이상 카드를 볼 수 없습니다.');
+}
+
+function cardKey_() {
+  const p = PropertiesService.getScriptProperties();
+  let k = p.getProperty('CARD_KEY');
+  if (!k) {
+    k = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+    p.setProperty('CARD_KEY', k);
+  }
+  return k;
+}
 
 /* ───────── 처음 한 번: 시트 만들기 ───────── */
 function setup() {
@@ -72,6 +115,7 @@ function setup() {
     ap.setFrozenRows(1);
     ap.setFrozenColumns(COL['이름']);
   }
+  cardKey_();
   SpreadsheetApp.flush();
 }
 
@@ -89,6 +133,7 @@ function doPost(e) {
   let d;
   try { d = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return json_({ ok: false, code: 'bad' }); }
   if (d.website) return json_({ ok: false, code: 'bad' }); // 사람 눈에 안 보이는 칸을 채운 것은 스팸 봇
+  if (d.action === 'cards') return json_(cards_(String(d.k || '')));
 
   const sid = String(d.sid || '').trim();
   const name = String(d.name || '').replace(/\s+/g, '');
@@ -124,7 +169,7 @@ function doPost(e) {
       ...[0, 1, 2].map(i => univ_(d.univ && d.univ[i])),
       v.gpaMain, v.gpaAll,
       ...SUBJECT_GROUPS.map(g => (v.subjects[g] || []).join(', ')),
-      ...MONTHS.map(m => mock_(d.mock && d.mock[m], d.t1name, d.t2name)),
+      ...MONTHS.map(m => mock_(d.mock && d.mock[m])),
       clean_(d.strong, 1000), clean_(d.weak, 1000), clean_(d.question, 2000), '동의함',
     ];
     const filled = row.slice(8, row.length - 1).filter(x => x !== '' && x !== null).length;
@@ -181,6 +226,7 @@ function validate_(d) {
   for (const m of MONTHS) {
     const o = mock[m] || {};
     for (const k of Object.keys(o)) {
+      if (!MOCK_KEYS.some(([, p, g]) => k === p || k === g)) continue; // 영어 원점수 등 받지 않는 칸은 버린다
       const val = o[k];
       if (val === '' || val === null || val === undefined) continue;
       const n = Number(val);
@@ -241,19 +287,71 @@ function univ_(u) {
   return a.some(Boolean) ? a.map(x => x || '-').join(' / ') : '';
 }
 
-// "국 85/2 · 수 70/4 · 영 88점/2 · 통합사회 90/1 · 통합과학 -/3" 꼴. 모두 비었으면 ''
-function mock_(o, t1, t2) {
+// "국 85/2 · 수 70/4 · 영 2 · 통사 90/1 · 통과 -/3" 꼴(백분위/등급, 영어는 등급만). 모두 비었으면 ''
+function mock_(o) {
   if (!o) return '';
-  const v = k => (o[k] === '' || o[k] === null || o[k] === undefined) ? '' : String(Number(o[k]));
-  const part = (label, a, b, unit) => {
-    const x = v(a), y = v(b);
-    return (x || y) ? `${label} ${x ? x + (unit || '') : '-'}/${y || '-'}` : '';
-  };
-  const list = [
-    part('국', 'kor_p', 'kor_g'), part('수', 'math_p', 'math_g'), part('영', 'eng_raw', 'eng_g', '점'),
-    part(clean_(t1, 15) || '탐1', 't1_p', 't1_g'), part(clean_(t2, 15) || '탐2', 't2_p', 't2_g'),
-  ].filter(Boolean);
-  return list.join(' · ');
+  const v = k => (!k || o[k] === '' || o[k] === null || o[k] === undefined) ? '' : String(Number(o[k]));
+  return MOCK_KEYS.map(([label, p, g]) => {
+    const x = v(p), y = v(g);
+    if (!x && !y) return '';
+    return p ? `${label} ${x || '-'}/${y || '-'}` : `${label} ${y}`;
+  }).filter(Boolean).join(' · ');
+}
+
+// 위 꼴을 다시 { kor_p, kor_g, ... } 로(상담카드용)
+function unmock_(s) {
+  const o = {};
+  String(s || '').split(' · ').forEach(part => {
+    const m = part.match(/^(\S+) (.+)$/);
+    if (!m) return;
+    const key = MOCK_KEYS.find(([label]) => label === m[1]);
+    if (!key) return;
+    const [, p, g] = key;
+    if (p) {
+      const [x, y] = m[2].split('/');
+      if (x && x !== '-') o[p] = x;
+      if (y && y !== '-') o[g] = y;
+    } else {
+      const y = m[2].split('/').pop();
+      if (y && y !== '-') o[g] = y;
+    }
+  });
+  return o;
+}
+
+/* ───────── 상담카드 자료(열쇠가 맞을 때만, 연락처 빼고) ───────── */
+function cards_(k) {
+  const cache = CacheService.getScriptCache();
+  const bad = Number(cache.get('cardbad') || 0);
+  if (bad >= 20) return { ok: false, code: 'busy' }; // 열쇠를 마구 넣어 보는 것을 10분 동안 막는다
+  if (!k || k !== PropertiesService.getScriptProperties().getProperty('CARD_KEY')) {
+    cache.put('cardbad', String(bad + 1), 600);
+    return { ok: false, code: 'key' };
+  }
+  const ap = sheet_(SHEET.APPLY);
+  const n = ap.getLastRow() - 1;
+  if (n < 1) return { ok: true, rows: [] };
+  const C = h => COL[h] - 1;
+  const rows = ap.getRange(2, 1, n, HEADER.length).getValues().filter(r => String(r[C('학번')])).map(r => {
+    const t = r[C('상담 시각')];
+    const time = t instanceof Date ? Utilities.formatDate(t, 'Asia/Seoul', 'HH:mm') : String(t || '');
+    return {
+      sid: String(r[C('학번')]), name: String(r[C('이름')]), attend: String(r[C('상담 참여')]),
+      job: String(r[C('희망 직업·계열')]), special: String(r[C('특별전형(농어촌 등)')]),
+      univ: [1, 2, 3].map(i => {
+        const a = String(r[C(`희망${i} (대학/학과/전형)`)] || '').split(' / ').map(x => (x === '-' ? '' : x));
+        return { u: a[0] || '', m: a[1] || '', t: a[2] || '' };
+      }),
+      gpaMain: r[C('내신 주요교과(5등급제)')] === '' ? '' : String(r[C('내신 주요교과(5등급제)')]),
+      gpaAll: r[C('내신 전교과(5등급제)')] === '' ? '' : String(r[C('내신 전교과(5등급제)')]),
+      subjects: Object.fromEntries(SUBJECT_GROUPS.map(g => [g, String(r[C('선택과목 ' + g)] || '').split(', ').filter(Boolean)])),
+      mock: Object.fromEntries(MONTHS.map(m => [m, unmock_(r[C('모의고사 ' + m)])])),
+      strong: String(r[C('강점')] || ''), weak: String(r[C('보완')] || ''), question: String(r[C('질문')] || ''),
+      at: fmt_(r[0]), atRaw: r[0] instanceof Date ? r[0].getTime() : 0,
+      selected: r[C('선발')] === true, time, timeSort: time, room: String(r[C('상담 장소')] || ''), teacher: String(r[C('상담 교사')] || ''),
+    };
+  });
+  return { ok: true, rows };
 }
 
 function fmt_(d) {
