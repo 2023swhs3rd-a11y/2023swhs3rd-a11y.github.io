@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027.01.06.(수) 진로진학 길찾기 상담 신청</title>
+<meta name="description" content="봉일천고등학교 진로진학 길찾기 상담(2027.01.06.(수) 18:00~21:00) 신청서. 1·2학년 희망자.">
+<meta name="robots" content="noindex">
+<!-- 개인정보(연락처·성적)를 받는 신청서라 검색에 내보내지 않는다. 신청은 구글 Apps Script 한 곳으로만 보낸다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<style>
+  :root { --bon-accent: #4338ca; --bon-max: 880px; --bad: #b91c1c; --warn: #b45309; }
+  @media (prefers-color-scheme: dark) { :root { --bon-accent: #a5b4fc; --bad: #f87171; --warn: #fbbf24; } }
+  [hidden] { display: none !important; }
+  h1, h2, h3 { color: var(--bon-text); }
+
+  .info { margin-top: 18px; background: var(--bon-card); border: 1px solid var(--bon-line); border-radius: var(--bon-radius); box-shadow: var(--bon-shadow); padding: 18px 20px; }
+  .info dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+  .info dt { font-weight: 700; color: var(--bon-text); }
+  .info dt::before { content: "■ "; color: var(--bon-accent); }
+  .info dd { margin: 0; }
+  .info ol { margin: 12px 0 0; padding-left: 1.3em; font-size: .93rem; }
+  .info ol li + li { margin-top: 6px; }
+  .info .phone { white-space: nowrap; }
+  @media (max-width: 560px) { .info dl { grid-template-columns: 1fr; gap: 0; } .info dd { margin-bottom: 8px; } }
+  .state { margin: 14px 0 0; font-weight: 700; padding: 10px 14px; border-radius: var(--bon-radius-sm); background: color-mix(in srgb, var(--bon-accent) 10%, var(--bon-card)); color: var(--bon-accent); }
+  .state.is-bad { background: color-mix(in srgb, var(--bad) 9%, var(--bon-card)); color: var(--bad); }
+
+  form { margin-top: 26px; }
+  fieldset { margin: 0 0 16px; padding: 18px 20px; border: 1px solid var(--bon-line); border-radius: var(--bon-radius); background: var(--bon-card); box-shadow: var(--bon-shadow); min-width: 0; }
+  legend { float: left; width: 100%; padding: 0; margin: 0 0 12px; font-size: 1.1rem; font-weight: 800; color: var(--bon-text); }
+  legend small { font-weight: 500; font-size: .85rem; color: var(--bon-muted); margin-left: 6px; }
+  legend + * { clear: both; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  .grid.c3 { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 600px) { .grid, .grid.c3 { grid-template-columns: 1fr; } }
+  label.f { display: block; font-weight: 600; color: var(--bon-text); font-size: .93rem; }
+  .req { color: var(--bad); margin-left: 2px; }
+  input[type=text], input[type=tel], input[type=number], textarea, select {
+    display: block; width: 100%; margin-top: 5px; padding: 10px 11px; font-size: 1rem; font-family: inherit;
+    border: 1px solid var(--bon-line); border-radius: var(--bon-radius-sm); background: var(--bon-bg); color: var(--bon-text);
+  }
+  textarea { min-height: 92px; resize: vertical; line-height: 1.55; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--bon-accent); border-color: transparent; }
+  input.is-err, textarea.is-err { outline: 2px solid var(--bad); }
+  .hint { display: block; margin-top: 4px; font-size: .8rem; color: var(--bon-muted); font-weight: 400; }
+  .count { float: right; font-weight: 400; font-size: .8rem; color: var(--bon-muted); }
+
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .pick label { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid var(--bon-line); border-radius: 999px; cursor: pointer; font-size: .93rem; background: var(--bon-bg); }
+  .pick label:has(input:checked) { border-color: var(--bon-accent); background: color-mix(in srgb, var(--bon-accent) 12%, var(--bon-card)); color: var(--bon-text); font-weight: 700; }
+  .pick input { accent-color: var(--bon-accent); margin: 0; }
+  .pick label.is-off { opacity: .55; }
+
+  .univ { display: grid; grid-template-columns: 28px 1fr 1fr 1fr; gap: 8px; align-items: center; }
+  .univ + .univ { margin-top: 8px; }
+  .univ b { text-align: center; color: var(--bon-muted); }
+  .univ input { margin-top: 0; }
+  @media (max-width: 600px) { .univ { grid-template-columns: 22px 1fr; } .univ input:nth-of-type(n+2) { grid-column: 2; } .univ + .univ { margin-top: 14px; } }
+
+  .subj { display: grid; grid-template-columns: 88px 1fr; gap: 6px 10px; align-items: start; padding: 10px 0; border-top: 1px dashed var(--bon-line); }
+  .subj:first-of-type { border-top: 0; }
+  .subj > span { font-weight: 700; color: var(--bon-text); padding-top: 8px; font-size: .92rem; }
+  .subj .pick { margin-top: 0; }
+  @media (max-width: 600px) { .subj { grid-template-columns: 1fr; } .subj > span { padding-top: 0; } }
+
+  details.month { border: 1px solid var(--bon-line); border-radius: var(--bon-radius-sm); background: var(--bon-bg); }
+  details.month + details.month { margin-top: 8px; }
+  details.month summary { cursor: pointer; padding: 11px 14px; font-weight: 700; color: var(--bon-text); list-style: none; display: flex; justify-content: space-between; gap: 8px; }
+  details.month summary::-webkit-details-marker { display: none; }
+  details.month summary::after { content: "펼치기 ▾"; font-weight: 500; font-size: .85rem; color: var(--bon-muted); }
+  details.month[open] summary::after { content: "접기 ▴"; }
+  details.month summary em { font-style: normal; font-weight: 500; font-size: .85rem; color: var(--bon-accent); margin-left: auto; }
+  table.mk { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .mk th, .mk td { padding: 6px 8px; border-top: 1px solid var(--bon-line); text-align: left; }
+  .mk thead th { font-size: .8rem; color: var(--bon-muted); font-weight: 600; }
+  .mk input { margin: 0; padding: 8px; text-align: center; }
+  .mk td:first-child { font-weight: 700; color: var(--bon-text); white-space: nowrap; width: 30%; }
+
+  .chk { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--bon-radius-sm); background: color-mix(in srgb, var(--bad) 7%, var(--bon-card)); border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent); cursor: pointer; font-size: .95rem; }
+  .chk input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--bon-accent); }
+  .btn { margin-top: 16px; width: 100%; padding: 15px; font-size: 1.1rem; font-weight: 800; border: 0; border-radius: var(--bon-radius-sm); background: var(--bon-accent); color: #fff; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { .btn { color: #1e1b4b; } }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--bon-accent); border: 2px solid var(--bon-accent); }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--bon-muted); text-decoration: underline; cursor: pointer; font-size: .85rem; }
+  .msg { margin: 12px 0 0; padding: 12px 14px; border-radius: var(--bon-radius-sm); font-weight: 600; }
+  .msg:empty { display: none; }
+  .msg.is-bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 9%, var(--bon-card)); }
+  .msg.is-ok { color: var(--bon-accent); background: color-mix(in srgb, var(--bon-accent) 10%, var(--bon-card)); }
+  .draft { margin: 8px 0 0; font-size: .82rem; color: var(--bon-muted); text-align: center; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .done { text-align: center; padding: 28px 20px; border: 3px solid var(--bon-accent); background: var(--bon-card); border-radius: var(--bon-radius); }
+  .done h2 { margin: 0 0 10px; color: var(--bon-accent); }
+  .done p { margin: 6px 0; }
+  section.chkbox { margin-top: 34px; }
+  .card { background: var(--bon-card); border: 1px solid var(--bon-line); border-radius: var(--bon-radius); box-shadow: var(--bon-shadow); padding: 18px 20px; }
+</style>
+</head>
+<body>
+<nav class="bon-bar" aria-label="진로진학부 사이트"><div class="bon-bar-in"><a href="/">봉일천고등학교 진로진학부</a><span aria-current="page">진로진학 길찾기 상담 신청</span></div></nav>
+
+<!-- data-endpoint: Apps Script 웹 앱 주소(…/exec). 비어 있으면 "준비 중"으로 보인다 -->
+<main class="bon-wrap" id="app" data-endpoint="">
+  <header class="bon-header">
+    <h1 class="bon-title">2027.01.06.(수) 진로진학 길찾기 상담 신청</h1>
+    <p class="bon-lead">1·2학년 희망 학생이 상담 선생님과 30분 동안 진로·진학을 상담합니다. 신청서를 구체적으로 쓸수록 상담이 알차집니다.</p>
+  </header>
+
+  <div class="info">
+    <dl>
+      <dt>행사일시</dt><dd>2027.01.06.(수) 18:00~21:00 (상담시간 30분)</dd>
+      <dt>장소</dt><dd>본교 1, 2학년 교실 및 특별실</dd>
+      <dt>대상</dt><dd>본교 1, 2학년 학생 중 희망자</dd>
+      <dt>신청일시</dt><dd>2026.12.28.(월) 17:00 ~</dd>
+      <dt>신청방법</dt><dd>2026.12.28.(월) 발송되는 SMS 링크(이 페이지)를 통해 신청서 제출</dd>
+      <dt>문의</dt><dd><a class="phone" href="tel:0319500107">031)950-0107</a> (09:00~17:00), <a href="mailto:jungsooj@korea.kr">jungsooj@korea.kr</a></dd>
+    </dl>
+    <ol>
+      <li>원활한 상담을 위해 학생들이 작성한 상담신청서 및 성적자료, 학교생활기록부 등이 상담교사에게 일시적으로 제공될 수 있습니다. <b>모든 상담 자료는 상담 후 파기됩니다.</b></li>
+      <li>제공 가능한 상담인원보다 신청이 많은 경우 <b>신청서를 성실히 작성한 학생, 2학년 학생</b> 등을 우선 선발하여 통보합니다.</li>
+      <li>학부모님이 상담에 참여하실 수 있습니다. (<b>학생만 ○ / 학생+학부모 ○ / 학부모만 ✕</b>) 다만 인원 조율과 예산 규정 등의 이유로 상담시간이 비교적 짧다(30분)는 점 양해 부탁드립니다.</li>
+    </ol>
+  </div>
+  <p class="state" id="state" aria-live="polite">신청 기간: 2026.12.28.(월) 17:00 ~</p>
+
+  <form id="form" novalidate>
+    <fieldset>
+      <legend>① 기본 정보</legend>
+      <div class="grid">
+        <label class="f">학번 (5자리)<span class="req">*</span>
+          <input type="text" id="sid" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="예) 20315">
+          <span class="hint">1·2학년만 신청할 수 있습니다. 2학년 3반 15번 → 20315</span>
+        </label>
+        <label class="f">이름<span class="req">*</span>
+          <input type="text" id="name" maxlength="20" autocomplete="off" placeholder="예) 홍길동">
+        </label>
+        <label class="f">학생 연락처<span class="req">*</span>
+          <input type="tel" id="sphone" inputmode="tel" maxlength="13" autocomplete="off" placeholder="010-0000-0000">
+          <span class="hint">선발 결과를 이 번호로 알립니다. "내 신청 확인"에도 씁니다.</span>
+        </label>
+        <label class="f">학부모 연락처<span class="req" id="preq" hidden>*</span>
+          <input type="tel" id="pphone" inputmode="tel" maxlength="13" autocomplete="off" placeholder="010-0000-0000">
+          <span class="hint">학부모님과 함께 상담하면 꼭 적어 주세요.</span>
+        </label>
+      </div>
+      <div style="margin-top:14px">
+        <span class="f" style="font-weight:600;color:var(--bon-text);font-size:.93rem">상담 참여<span class="req">*</span></span>
+        <div class="pick" role="radiogroup" aria-label="상담 참여">
+          <label><input type="radio" name="attend" value="student"> 학생만</label>
+          <label><input type="radio" name="attend" value="both"> 학생 + 학부모</label>
+          <label class="is-off" title="학부모님만 참여하는 상담은 받지 않습니다"><input type="radio" disabled> 학부모만 (불가)</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>② 진로 희망</legend>
+      <div class="grid">
+        <label class="f">희망 직업 및 계열
+          <input type="text" id="job" maxlength="100" placeholder="예) 간호사 / 보건·의료 계열">
+        </label>
+        <label class="f">특별전형 여부 (농어촌 등)
+          <input type="text" id="special" maxlength="60" placeholder="해당 없으면 비워 두세요 (예: 농어촌, 기초생활수급자)">
+        </label>
+      </div>
+      <p class="f" style="margin:16px 0 8px;font-weight:600;color:var(--bon-text);font-size:.93rem">희망 대학·학과·전형 <span class="hint" style="display:inline">(최대 3개, 아는 만큼만)</span></p>
+      <div id="univs"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>③ 성적 <small>빈 칸으로 두어도 됩니다</small></legend>
+      <p class="f" style="margin:0 0 6px;font-weight:700;color:var(--bon-text)">내신 평균 등급 (5등급제)</p>
+      <div class="grid">
+        <label class="f">주요교과
+          <input type="number" id="gpaMain" inputmode="decimal" min="1" max="5" step="0.01" placeholder="예) 2.35">
+        </label>
+        <label class="f">전교과
+          <input type="number" id="gpaAll" inputmode="decimal" min="1" max="5" step="0.01" placeholder="예) 2.50">
+        </label>
+      </div>
+      <span class="hint">5등급제 등급만 적습니다(1.00 ~ 5.00). 1학년은 1학기 성적만 있어도 됩니다.</span>
+
+      <p class="f" style="margin:20px 0 6px;font-weight:700;color:var(--bon-text)">전국연합학력평가(모의고사) — 3·6·9·10월</p>
+      <span class="hint" style="margin-bottom:8px">본 시험만 적으세요. 국어·수학·탐구는 <b>백분위/등급</b>, 영어는 <b>원점수/등급</b>입니다.</span>
+      <div class="grid" style="margin:8px 0 10px">
+        <label class="f">탐구 1 과목명 <input type="text" id="t1name" maxlength="15" placeholder="예) 통합사회"></label>
+        <label class="f">탐구 2 과목명 <input type="text" id="t2name" maxlength="15" placeholder="예) 통합과학"></label>
+      </div>
+      <div id="mocks"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>④ 선택(예정) 과목 <small>수학·사회·과학 위주, 해당하는 것 모두</small></legend>
+      <span class="hint" style="margin:-6px 0 4px">1학년은 2·3학년에 들을 예정인 과목, 2학년은 듣고 있거나 3학년에 들을 예정인 과목을 고르세요.</span>
+      <div id="subjects"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>⑤ 나에 대해</legend>
+      <label class="f">자신의 강점 <span class="count" data-for="strong"></span>
+        <textarea id="strong" maxlength="1000" placeholder="예) 생명과학 실험 보고서를 꼼꼼히 쓰고, 동아리에서 탐구 주제를 스스로 정해 왔습니다."></textarea>
+      </label>
+      <label class="f" style="margin-top:12px">보완하고 싶은 부분 <span class="count" data-for="weak"></span>
+        <textarea id="weak" maxlength="1000" placeholder="예) 수학 성적이 학기마다 들쭉날쭉하고, 진로와 연결된 활동이 부족합니다."></textarea>
+      </label>
+      <label class="f" style="margin-top:12px">구체적으로 질문하고 싶은 내용<span class="req">*</span> <span class="count" data-for="question"></span>
+        <textarea id="question" maxlength="2000" style="min-height:140px" placeholder="상담시간이 30분으로 짧습니다. 최대한 구체적으로 정리해 주세요.&#10;예) 1. 간호학과 학생부종합전형을 준비하려면 3학년 과목으로 생명과학과 화학 중 무엇이 유리한가요?&#10;2. 지금 내신 2.4등급으로 경기권 간호학과 교과전형이 가능할까요?"></textarea>
+        <span class="hint">10자 이상 적어 주세요.</span>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>⑥ 동의 및 제출</legend>
+      <label class="chk">
+        <input type="checkbox" id="agree">
+        <span><b>(필수)</b> 길찾기 상담을 위해 이 신청서와 학교생활기록부, 성적 자료 등이 <b>상담 교사에게 일시적으로 제공</b>될 수 있으며, <b>상담 종료 후 파기</b>된다는 것에 동의합니다. 동의하지 않으면 상담을 신청할 수 없습니다.</span>
+      </label>
+      <label class="hp" aria-hidden="true">비워 두세요 <input type="text" id="website" tabindex="-1" autocomplete="off"></label>
+      <button class="btn" id="submit" type="submit">신청서 제출</button>
+      <p class="msg" id="msg" role="alert"></p>
+      <p class="draft"><span id="draftinfo">작성 중인 내용은 이 기기에 자동 저장됩니다.</span> <button type="button" class="linkbtn" id="clear">이 기기에서 지우기</button></p>
+    </fieldset>
+  </form>
+
+  <section id="donesec" hidden aria-live="polite">
+    <div class="done" id="done"></div>
+  </section>
+
+  <section class="chkbox" aria-labelledby="chk-h">
+    <div class="bon-sec"><h2 id="chk-h">내 신청 확인</h2><p>제출 여부와, 발표 뒤에는 선발 결과를 봅니다.</p></div>
+    <form class="card" id="checkform" novalidate style="margin-top:0">
+      <div class="grid c3">
+        <label class="f">학번 <input type="text" id="csid" inputmode="numeric" maxlength="5" autocomplete="off"></label>
+        <label class="f">이름 <input type="text" id="cname" maxlength="20" autocomplete="off"></label>
+        <label class="f">학생 연락처 <input type="tel" id="cphone" inputmode="tel" maxlength="13" autocomplete="off" placeholder="010-0000-0000"></label>
+      </div>
+      <button class="btn ghost" type="submit">확인하기</button>
+      <p class="msg" id="cmsg" role="status"></p>
+    </form>
+  </section>
+
+  <footer class="bon-footer">
+    <p class="bon-footer-info">받는 정보: 학번·이름·학생/학부모 연락처·진로 희망·성적·선택과목·상담 질문. 봉일천고 진로진학부 구글 시트에 저장하며, 상담 운영과 선발 통보에만 쓰고 상담 후 파기합니다.</p>
+    <p>© 봉일천고등학교 진로진학부</p>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const END = ($('app').dataset.endpoint || '').trim();
+  const KEY = 'gilchatgi-2027-draft';
+
+  // 원래 신청서(2026학년도 길찾기 상담 신청서)의 선택과목 목록
+  const SUBJECTS = {
+    '2-1 사회': ['현대사회와 윤리', '정치', '세계시민과 지리', '경제', '세계사'],
+    '2-1 과학': ['물리학', '화학', '생명과학', '지구과학', '과학창의연구'],
+    '2-2 사회': ['윤리와 사상', '사회와 문화', '동아시아 역사기행', '도시의 미래탐구', '기후변화와 지속가능한 세계'],
+    '2-2 과학': ['화학 반응의 세계', '세포와 물질대사', '융합과학 탐구'],
+    '3-1 사회': ['인문학과 윤리', '법과 사회', '사회문제 탐구', '한국지리 탐구', '역사로 탐구하는 현대세계'],
+    '3-1 과학': ['역학과 에너지', '물질과 에너지', '생물의 유전', '지구시스템과학'],
+    '기타': ['경제수학', '기하', '미적분II'],
+  };
+  const MONTHS = ['3월', '6월', '9월', '10월'];
+  const MOCK_ROWS = [['국어', 'kor_p', 'kor_g', '백분위'], ['수학', 'math_p', 'math_g', '백분위'], ['영어', 'eng_raw', 'eng_g', '원점수'], ['탐구 1', 't1_p', 't1_g', '백분위'], ['탐구 2', 't2_p', 't2_g', '백분위']];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ───── 화면 만들기 ───── */
+  $('univs').innerHTML = [0, 1, 2].map(i => `<div class="univ"><b>${i + 1}</b>
+    <input type="text" id="u${i}" maxlength="40" placeholder="대학명" aria-label="희망 ${i + 1} 대학명">
+    <input type="text" id="m${i}" maxlength="40" placeholder="학과명" aria-label="희망 ${i + 1} 학과명">
+    <input type="text" id="t${i}" maxlength="40" placeholder="전형명 (예: 학생부종합)" aria-label="희망 ${i + 1} 전형명"></div>`).join('');
+
+  $('subjects').innerHTML = Object.entries(SUBJECTS).map(([g, list]) => `<div class="subj"><span>${esc(g)}</span><div class="pick">${
+    list.map(s => `<label><input type="checkbox" name="subj" data-group="${esc(g)}" value="${esc(s)}"> ${esc(s)}</label>`).join('')}</div></div>`).join('');
+
+  $('mocks').innerHTML = MONTHS.map((m, i) => `<details class="month"${i === 0 ? ' open' : ''} data-month="${m}"><summary>${m} 모의고사 <em></em></summary>
+    <table class="mk"><thead><tr><th scope="col">과목</th><th scope="col">백분위·원점수</th><th scope="col">등급</th></tr></thead><tbody>${
+      MOCK_ROWS.map(([label, a, b, unit]) => `<tr><td>${label}</td>
+        <td><input type="number" inputmode="numeric" min="0" max="100" step="1" data-m="${m}" data-k="${a}" placeholder="${unit}" aria-label="${m} ${label} ${unit}"></td>
+        <td><input type="number" inputmode="numeric" min="1" max="9" step="1" data-m="${m}" data-k="${b}" placeholder="1~9" aria-label="${m} ${label} 등급"></td></tr>`).join('')
+    }</tbody></table></details>`).join('');
+
+  /* ───── 신청 기간 ───── */
+  const fmt = t => {
+    const o = {};
+    new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date(t)).forEach(x => { o[x.type] = x.value; });
+    return `${o.year}.${o.month}.${o.day}.(${o.weekday}) ${o.hour}:${o.minute}`;
+  };
+  let open = false;
+  async function load() {
+    const s = $('state');
+    if (!END) { s.textContent = '신청 기간: 2026.12.28.(월) 17:00 ~ · 아직 준비 중입니다.'; s.className = 'state is-bad'; return; }
+    try {
+      const d = await (await fetch(END + '?action=status', { cache: 'no-store' })).json();
+      if (!d.ok) throw 0;
+      const p = `신청 기간: ${d.start ? fmt(d.start) : ''} ~${d.end ? ' ' + fmt(d.end) : ''}`;
+      if (d.start && d.now < d.start) { open = false; s.textContent = `${p} · 아직 시작 전입니다. 미리 작성해 두면 이 기기에 저장되고, 시작 뒤 제출할 수 있습니다.`; s.className = 'state is-bad'; }
+      else if (d.end && d.now > d.end) { open = false; s.textContent = `${p} · 신청이 끝났습니다.`; s.className = 'state is-bad'; }
+      else { open = true; s.textContent = `${p} · 지금 제출할 수 있습니다.`; s.className = 'state'; }
+    } catch (e) { s.textContent = '신청 상태를 불러오지 못했습니다. 잠시 뒤 새로 고침해 주세요.'; s.className = 'state is-bad'; }
+  }
+
+  /* ───── 입력 도우미 ───── */
+  const digits = el => el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, '').slice(0, 5); });
+  ['sid', 'csid'].forEach(id => digits($(id)));
+  const phoneFmt = v => { const s = v.replace(/\D/g, '').slice(0, 11); return s.length < 4 ? s : s.length < 8 ? `${s.slice(0, 3)}-${s.slice(3)}` : `${s.slice(0, 3)}-${s.slice(3, s.length - 4)}-${s.slice(-4)}`; };
+  ['sphone', 'pphone', 'cphone'].forEach(id => $(id).addEventListener('input', e => { e.target.value = phoneFmt(e.target.value); }));
+  const phoneOk = v => /^01[016789]\d{7,8}$/.test(v.replace(/\D/g, ''));
+  document.querySelectorAll('.count').forEach(c => {
+    const t = $(c.dataset.for);
+    const f = () => { c.textContent = `${t.value.trim().length}자`; };
+    t.addEventListener('input', f); f();
+  });
+  const attendVal = () => (document.querySelector('input[name=attend]:checked') || {}).value || '';
+  function syncAttend() { $('preq').hidden = attendVal() !== 'both'; }
+  document.querySelectorAll('input[name=attend]').forEach(r => r.addEventListener('change', syncAttend));
+  function monthBadge() {
+    document.querySelectorAll('details.month').forEach(dt => {
+      const n = [...dt.querySelectorAll('input')].filter(i => i.value !== '').length;
+      dt.querySelector('summary em').textContent = n ? `${n}칸 입력` : '';
+    });
+  }
+
+  /* ───── 모으기 ───── */
+  const TEXT_IDS = ['sid', 'name', 'sphone', 'pphone', 'job', 'special', 'gpaMain', 'gpaAll', 't1name', 't2name', 'strong', 'weak', 'question', 'u0', 'm0', 't0', 'u1', 'm1', 't1', 'u2', 'm2', 't2'];
+  function collect() {
+    const subjects = {};
+    document.querySelectorAll('input[name=subj]:checked').forEach(c => { (subjects[c.dataset.group] = subjects[c.dataset.group] || []).push(c.value); });
+    const mock = {};
+    document.querySelectorAll('#mocks input').forEach(i => { (mock[i.dataset.m] = mock[i.dataset.m] || {})[i.dataset.k] = i.value; });
+    const v = id => $(id).value.trim();
+    return {
+      sid: v('sid'), name: v('name'), sphone: v('sphone'), pphone: v('pphone'), attend: attendVal(),
+      job: v('job'), special: v('special'),
+      univ: [0, 1, 2].map(i => ({ u: v('u' + i), m: v('m' + i), t: v('t' + i) })),
+      gpaMain: v('gpaMain'), gpaAll: v('gpaAll'), t1name: v('t1name'), t2name: v('t2name'),
+      subjects, mock, strong: v('strong'), weak: v('weak'), question: v('question'),
+      agree: $('agree').checked,
+    };
+  }
+
+  /* ───── 이 기기에 임시 저장(길게 쓰다 창이 닫혀도 남도록) ───── */
+  let saveT;
+  function save() {
+    clearTimeout(saveT);
+    saveT = setTimeout(() => {
+      try {
+        const d = collect(); delete d.agree;
+        localStorage.setItem(KEY, JSON.stringify({ d, at: Date.now() }));
+        $('draftinfo').textContent = `이 기기에 자동 저장됨 (${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })})`;
+      } catch (e) { /* 저장 공간을 못 쓰면 넘어간다 */ }
+    }, 500);
+  }
+  function restore() {
+    let s; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
+    if (!s || !s.d) return;
+    const d = s.d;
+    ['sid', 'name', 'sphone', 'pphone', 'job', 'special', 'gpaMain', 'gpaAll', 't1name', 't2name', 'strong', 'weak', 'question'].forEach(id => { if (d[id] !== undefined) $(id).value = d[id]; });
+    (d.univ || []).forEach((u, i) => { if (i < 3) { $('u' + i).value = u.u || ''; $('m' + i).value = u.m || ''; $('t' + i).value = u.t || ''; } });
+    document.querySelectorAll('input[name=subj]').forEach(c => { c.checked = ((d.subjects || {})[c.dataset.group] || []).includes(c.value); });
+    document.querySelectorAll('#mocks input').forEach(i => { i.value = ((d.mock || {})[i.dataset.m] || {})[i.dataset.k] || ''; });
+    const r = document.querySelector(`input[name=attend][value="${d.attend}"]`); if (r) r.checked = true;
+    document.querySelectorAll('.count').forEach(c => $(c.dataset.for).dispatchEvent(new Event('input')));
+    $('draftinfo').textContent = `이전에 쓰던 내용을 불러왔습니다 (${new Date(s.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} 저장).`;
+  }
+  $('clear').addEventListener('click', () => {
+    if (!confirm('이 기기에 저장된 작성 내용을 지우고 빈 신청서로 돌아갈까요? (이미 제출한 신청서는 지워지지 않습니다)')) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    $('form').reset(); syncAttend(); monthBadge();
+    document.querySelectorAll('.count').forEach(c => $(c.dataset.for).dispatchEvent(new Event('input')));
+    $('draftinfo').textContent = '이 기기에 저장된 내용을 지웠습니다.';
+  });
+  $('form').addEventListener('input', () => { save(); monthBadge(); });
+  $('form').addEventListener('change', () => { save(); monthBadge(); });
+
+  /* ───── 검사와 제출 ───── */
+  const ERR = {
+    sid: ['sid', '학번 5자리를 바르게 적어 주세요. 1·2학년만 신청할 수 있습니다.'],
+    name: ['name', '이름을 한글(또는 영문)로 바르게 적어 주세요.'],
+    sphone: ['sphone', '학생 연락처를 010-0000-0000 꼴로 적어 주세요.'],
+    pphone: ['pphone', '학부모 연락처를 010-0000-0000 꼴로 적어 주세요. 학부모님과 함께 상담하면 꼭 적어야 합니다.'],
+    attend: [null, '상담 참여(학생만 / 학생+학부모)를 골라 주세요.'],
+    gpa: [null, '내신 등급은 5등급제로 1.00 ~ 5.00 사이 숫자만 적어 주세요.'],
+    mock: [null, '모의고사 백분위·원점수는 0~100, 등급은 1~9 사이 정수로 적어 주세요.'],
+    question: ['question', '질문하고 싶은 내용을 10자 이상 구체적으로 적어 주세요.'],
+    agree: ['agree', '자료 제공에 동의해야 신청할 수 있습니다.'],
+    roster: ['sid', '학번과 이름이 학생 명단과 맞지 않습니다. 오타를 확인하고, 그래도 안 되면 진로진학부(031-950-0107)로 문의하세요.'],
+    dup: ['sphone', '이미 이 학번으로 낸 신청서가 있습니다. 고쳐서 다시 내려면 처음 적은 학생 연락처와 같아야 합니다.'],
+    notyet: [null, '아직 신청 시작 전입니다. 2026.12.28.(월) 17:00부터 제출할 수 있습니다. 작성한 내용은 이 기기에 저장되어 있습니다.'],
+    closed: [null, '신청이 끝났습니다.'],
+    busy: [null, '신청이 몰려 잠시 밀렸습니다. 10초쯤 뒤 다시 눌러 주세요. 작성한 내용은 그대로 있습니다.'],
+    bad: [null, '잘못된 요청입니다. 새로 고침 뒤 다시 해 주세요(작성 내용은 저장되어 있습니다).'],
+    error: [null, '처리 중 문제가 생겼습니다. 잠시 뒤 다시 해 주세요.'],
+    net: [null, '인터넷 연결을 확인하고 다시 눌러 주세요. 작성한 내용은 그대로 있습니다.'],
+  };
+  function fail(code) {
+    const [field, text] = ERR[code] || ERR.error;
+    $('msg').className = 'msg is-bad'; $('msg').textContent = text;
+    document.querySelectorAll('.is-err').forEach(e => e.classList.remove('is-err'));
+    if (field && $(field)) { $(field).classList.add('is-err'); $(field).focus(); $(field).scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  }
+  function check(d) {
+    if (!/^[12]\d{4}$/.test(d.sid) || +d.sid.slice(1, 3) < 1 || +d.sid.slice(3) < 1) return 'sid';
+    if (!/^[가-힣A-Za-z]{2,20}$/.test(d.name.replace(/\s+/g, ''))) return 'name';
+    if (!phoneOk(d.sphone)) return 'sphone';
+    if (!d.attend) return 'attend';
+    if ((d.attend === 'both' || d.pphone) && !phoneOk(d.pphone)) return 'pphone';
+    for (const x of [d.gpaMain, d.gpaAll]) if (x !== '' && !(+x >= 1 && +x <= 5)) return 'gpa';
+    for (const m of Object.values(d.mock)) for (const [k, x] of Object.entries(m)) {
+      if (x === '') continue;
+      const n = +x, g = /_g$/.test(k);
+      if (!Number.isInteger(n) || n < (g ? 1 : 0) || n > (g ? 9 : 100)) return 'mock';
+    }
+    if (d.question.length < 10) return 'question';
+    if (!d.agree) return 'agree';
+    return '';
+  }
+
+  let busy = false;
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (busy) return;
+    const d = collect();
+    const bad = check(d);
+    if (bad) return fail(bad);
+    if (!END) return fail('notyet');
+    busy = true; $('submit').disabled = true; $('submit').textContent = '제출하는 중…';
+    $('msg').className = 'msg'; $('msg').textContent = '';
+    try {
+      d.website = $('website').value;
+      const r = await (await fetch(END, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'apply', ...d }) })).json();
+      if (!r.ok) return fail(r.code);
+      $('form').hidden = true;
+      $('donesec').hidden = false;
+      $('done').innerHTML = `<h2>✅ 신청서가 ${r.updated ? '수정되었습니다' : '제출되었습니다'}</h2>
+        <p><b>${esc(d.sid)} ${esc(d.name)}</b> · ${d.attend === 'both' ? '학생 + 학부모' : '학생만'} 참여</p>
+        <p>${r.updated ? '수정' : '제출'} 시각 ${esc(r.at)}</p>
+        <p class="hint">신청이 많으면 성실히 작성한 학생, 2학년 학생 등을 우선 선발하여 적어 주신 연락처로 통보합니다.<br>
+        신청 기간 안에는 같은 학번·학생 연락처로 다시 내면 새 내용으로 고쳐집니다.</p>
+        <button type="button" class="btn ghost" id="again" style="max-width:260px;margin:14px auto 0">신청서 고치기</button>`;
+      $('again').addEventListener('click', () => { $('form').hidden = false; $('donesec').hidden = true; $('form').scrollIntoView({ behavior: 'smooth' }); });
+      $('donesec').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (err) {
+      fail('net');
+    } finally {
+      busy = false; $('submit').disabled = false; $('submit').textContent = '신청서 제출';
+    }
+  });
+
+  $('checkform').addEventListener('submit', async e => {
+    e.preventDefault();
+    const m = $('cmsg');
+    if (!END) { m.className = 'msg is-bad'; m.textContent = '아직 신청을 받지 않습니다.'; return; }
+    m.className = 'msg'; m.textContent = '확인하는 중…';
+    try {
+      const r = await (await fetch(END, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'check', sid: $('csid').value.trim(), name: $('cname').value.trim(), sphone: $('cphone').value.trim() }) })).json();
+      if (!r.ok) { m.className = 'msg is-bad'; m.textContent = (ERR[r.code] || ERR.error)[1]; return; }
+      if (!r.found) { m.className = 'msg is-bad'; m.textContent = '이 학번·이름·연락처로 들어온 신청서가 없습니다.'; return; }
+      let t = `신청서 제출 확인: ${r.at} 제출${r.edited ? ` (${r.edited} 수정)` : ''} · ${r.attend} 참여.`;
+      if (r.result) {
+        t += r.result.selected
+          ? ` 🎉 상담 대상으로 선발되었습니다.${r.result.time ? ' 시각: ' + r.result.time + '.' : ''}${r.result.room ? ' 장소: ' + r.result.room + '.' : ''}`
+          : ' 아쉽게도 이번 상담 대상에 선발되지 않았습니다.';
+        if (r.result.note) t += ' ' + r.result.note;
+      } else t += ' 선발 결과는 발표 뒤 이곳과 문자로 안내합니다.';
+      m.className = 'msg is-ok'; m.textContent = t;
+    } catch (err) { m.className = 'msg is-bad'; m.textContent = ERR.net[1]; }
+  });
+
+  restore(); syncAttend(); monthBadge(); load();
+})();
+</script>
+</body>
+</html>
