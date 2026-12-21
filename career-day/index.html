@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>진로체험활동 신청</title>
+<meta name="description" content="봉일천고등학교 진로체험활동 신청: 프로그램 5개 중 1개를 골라 학번과 이름으로 신청합니다.">
+<meta name="robots" content="noindex">
+<!-- 개인정보를 받는 신청서라 검색에 내보내지 않는다. 신청은 구글 Apps Script 한 곳으로만 보낸다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<style>
+  :root { --bon-accent: #0f766e; --bon-max: 960px; --warn: #b45309; --bad: #b91c1c; }
+  @media (prefers-color-scheme: dark) { :root { --bon-accent: #2dd4bf; --warn: #fbbf24; --bad: #f87171; } }
+  [hidden] { display: none !important; }
+  h1, h2, h3 { color: var(--bon-text); }
+  .rules { margin: 18px 0 0; padding: 16px 18px; border-radius: var(--bon-radius-sm); border: 2px solid var(--bad); background: color-mix(in srgb, var(--bad) 7%, var(--bon-card)); }
+  .rules h2 { margin: 0 0 6px; font-size: 1.05rem; color: var(--bad); }
+  .rules ul { margin: 0; padding-left: 1.2em; }
+  .rules li + li { margin-top: 4px; }
+  .rules b { color: var(--bon-text); }
+  .state { margin: 14px 0 0; font-weight: 600; }
+  .state.is-bad { color: var(--bad); }
+
+  section { margin-top: 34px; }
+  table.tt { width: 100%; border-collapse: collapse; background: var(--bon-card); border-radius: var(--bon-radius-sm); overflow: hidden; box-shadow: var(--bon-shadow); font-size: .95rem; }
+  .tt th, .tt td { padding: 10px 12px; border-bottom: 1px solid var(--bon-line); text-align: left; }
+  .tt th { background: var(--bon-soft); color: var(--bon-text); font-size: .85rem; }
+  .tt tr:last-child td { border-bottom: 0; }
+
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; font-weight: 700; color: var(--bon-text); font-size: 1.1rem; margin-bottom: 12px; }
+  .progs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .prog { position: relative; display: block; cursor: pointer; padding: 16px 16px 14px; background: var(--bon-card); border: 2px solid var(--bon-line); border-radius: var(--bon-radius); box-shadow: var(--bon-shadow); transition: border-color var(--bon-ease), transform var(--bon-ease); }
+  .prog:hover { border-color: color-mix(in srgb, var(--bon-accent) 50%, var(--bon-line)); }
+  .prog input { position: absolute; opacity: 0; pointer-events: none; }
+  .prog:has(input:checked) { border-color: var(--bon-accent); background: color-mix(in srgb, var(--bon-accent) 8%, var(--bon-card)); }
+  .prog:has(input:focus-visible) { outline: 3px solid var(--bon-accent); outline-offset: 2px; }
+  .prog:has(input:disabled) { cursor: not-allowed; opacity: .55; }
+  .prog h3 { margin: 0 0 4px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+  .prog h3::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--bon-line); }
+  .prog:has(input:checked) h3::before { border: 6px solid var(--bon-accent); }
+  .prog .meta { margin: 0; color: var(--bon-muted); font-size: .9rem; }
+  .prog .seat { margin: 10px 0 0; font-weight: 700; font-size: .92rem; color: var(--bon-accent); }
+  .prog .seat.is-low { color: var(--warn); }
+  .prog .seat.is-full { color: var(--bad); }
+  .prog .dog { margin: 8px 0 0; font-size: .82rem; font-weight: 600; color: var(--warn); }
+  .bar { height: 6px; border-radius: 3px; background: var(--bon-soft); margin-top: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--bon-accent); }
+
+  .card { background: var(--bon-card); border: 1px solid var(--bon-line); border-radius: var(--bon-radius); box-shadow: var(--bon-shadow); padding: 20px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+  label.f { display: block; font-weight: 600; color: var(--bon-text); font-size: .95rem; }
+  label.f input { display: block; width: 100%; margin-top: 6px; padding: 11px 12px; font-size: 1.05rem; border: 1px solid var(--bon-line); border-radius: var(--bon-radius-sm); background: var(--bon-bg); color: var(--bon-text); }
+  label.f input:focus { outline: 2px solid var(--bon-accent); border-color: transparent; }
+  .hint { margin: 4px 0 0; font-size: .82rem; color: var(--bon-muted); font-weight: 400; }
+  .checks { margin-top: 16px; display: grid; gap: 10px; }
+  .chk { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--bon-radius-sm); background: var(--bon-soft); cursor: pointer; }
+  .chk input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--bon-accent); }
+  .chk.is-dog { background: color-mix(in srgb, var(--warn) 12%, var(--bon-card)); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); }
+  .btn { margin-top: 18px; width: 100%; padding: 14px; font-size: 1.1rem; font-weight: 800; border: 0; border-radius: var(--bon-radius-sm); background: var(--bon-accent); color: #fff; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { .btn { color: #042f2e; } }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--bon-accent); border: 2px solid var(--bon-accent); margin-top: 12px; }
+  .msg { margin: 14px 0 0; padding: 12px 14px; border-radius: var(--bon-radius-sm); font-weight: 600; }
+  .msg:empty { display: none; }
+  .msg.is-bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 9%, var(--bon-card)); }
+  .msg.is-ok { color: var(--bon-accent); background: color-mix(in srgb, var(--bon-accent) 10%, var(--bon-card)); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .done { text-align: center; padding: 28px 20px; border: 3px solid var(--bon-accent); }
+  .done h2 { margin: 0 0 8px; font-size: 1.5rem; color: var(--bon-accent); }
+  .done .big { font-size: 1.6rem; font-weight: 800; color: var(--bon-text); margin: 10px 0 4px; }
+  .done p { margin: 4px 0; }
+
+  dialog { max-width: 440px; width: calc(100% - 32px); border: 0; border-radius: var(--bon-radius); padding: 22px; background: var(--bon-card); color: var(--bon-body); box-shadow: var(--bon-shadow-hover); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog h2 { margin: 0 0 10px; font-size: 1.2rem; }
+  dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 12px; }
+  dialog dt { color: var(--bon-muted); }
+  dialog dd { margin: 0; font-weight: 700; color: var(--bon-text); }
+  dialog .warn { color: var(--bad); font-weight: 700; margin: 0; }
+  .dlg-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dlg-btns .btn { margin-top: 16px; }
+</style>
+</head>
+<body>
+<nav class="bon-bar" aria-label="진로진학부 사이트"><div class="bon-bar-in"><a href="/">봉일천고등학교 진로진학부</a><span aria-current="page">진로체험활동 신청</span></div></nav>
+
+<!-- data-endpoint: Apps Script 웹 앱 주소(…/exec). 비어 있으면 "준비 중"으로 보인다 -->
+<main class="bon-wrap" id="app" data-endpoint="https://script.google.com/macros/s/AKfycbx-wi2_fFRK0zr2dG__RLPYynQpVCiSV44YPug-pj772scGL5V-MfjzkEUSeJuUKGcDMQ/exec">
+  <header class="bon-header">
+    <h1 class="bon-title">진로체험활동 신청</h1>
+    <p class="bon-lead">프로그램 5개 가운데 <b>1개만</b> 골라 신청합니다. 프로그램마다 2시간(2교시) 동안 진행합니다.<span id="evdate"></span></p>
+  </header>
+
+  <div class="rules" role="note">
+    <h2>⚠ 신청 전에 꼭 읽으세요</h2>
+    <ul>
+      <li><b>한 사람당 1개 프로그램</b>만 신청할 수 있습니다.</li>
+      <li><b>신청한 뒤에는 바꾸거나 취소할 수 없습니다.</b> 강사님과 재료를 신청 인원에 맞춰 준비하므로 신중하게 고르세요.</li>
+      <!-- 불참했을 때 학교에서 어떻게 처리하는지(담임 통보 등) 정해졌으면 아래 줄 끝에 덧붙인다 -->
+      <li><b>신청한 학생은 반드시 참여해야 합니다(불참 금지).</b> 당일 출석을 확인합니다.</li>
+      <li><b>반려견 지도사</b> 수업에는 <b>실제 강아지</b>가 옵니다. <b>개를 무서워하거나 개(동물 털) 알레르기가 있는 학생은 신청할 수 없습니다.</b></li>
+    </ul>
+  </div>
+  <p class="state" id="state" aria-live="polite">신청 현황을 불러오는 중…</p>
+
+  <section aria-labelledby="tt-h">
+    <div class="bon-sec"><h2 id="tt-h">시간표</h2><p>정해진 시간에 해당 교실로 가세요.</p></div>
+    <table class="tt">
+      <thead><tr><th scope="col">시간</th><th scope="col">장소</th><th scope="col">프로그램</th></tr></thead>
+      <tbody id="tt"></tbody>
+    </table>
+  </section>
+
+  <section id="formsec" aria-labelledby="form-h">
+    <div class="bon-sec"><h2 id="form-h">신청하기</h2><p>남은 자리는 자동으로 새로 고칩니다.</p></div>
+    <form id="form" novalidate>
+      <fieldset>
+        <legend>① 프로그램 고르기 (1개)</legend>
+        <div class="progs" id="progs"></div>
+      </fieldset>
+
+      <div class="card" style="margin-top:18px">
+        <p style="margin:0 0 12px;font-weight:700;color:var(--bon-text);font-size:1.1rem">② 학번·이름 적기</p>
+        <div class="row">
+          <label class="f">학번 (5자리)
+            <input id="sid" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="예) 20315" required>
+            <span class="hint">학년 1자리 + 반 2자리 + 번호 2자리 (2학년 3반 15번 → 20315)</span>
+          </label>
+          <label class="f">이름
+            <input id="name" autocomplete="off" maxlength="20" placeholder="예) 홍길동" required>
+            <span class="hint">출석부에 쓰이니 실명으로 적으세요.</span>
+          </label>
+        </div>
+        <label class="hp" aria-hidden="true">비워 두세요 <input id="website" tabindex="-1" autocomplete="off"></label>
+
+        <div class="checks">
+          <label class="chk is-dog" id="dogbox" hidden>
+            <input type="checkbox" id="dog1">
+            <span><b>(반려견 지도사)</b> 저는 <b>개를 무서워하지 않습니다.</b></span>
+          </label>
+          <label class="chk is-dog" id="dogbox2" hidden>
+            <input type="checkbox" id="dog2">
+            <span><b>(반려견 지도사)</b> 저는 <b>개·동물 털 알레르기가 없습니다.</b> (잘 모르면 신청하지 말고 보호자와 먼저 확인하세요)</span>
+          </label>
+          <label class="chk">
+            <input type="checkbox" id="agree">
+            <span>신청한 뒤에는 <b>변경·취소할 수 없고, 불참하면 안 된다</b>는 안내를 읽었고 반드시 참여하겠습니다.</span>
+          </label>
+        </div>
+
+        <button class="btn" id="submit" type="submit" disabled>신청하기</button>
+        <p class="msg" id="msg" role="alert"></p>
+      </div>
+    </form>
+  </section>
+
+  <section id="donesec" hidden aria-live="polite">
+    <div class="card done" id="done"></div>
+  </section>
+
+  <section aria-labelledby="chk-h">
+    <div class="bon-sec"><h2 id="chk-h">내 신청 확인</h2><p>신청이 잘 들어갔는지 학번과 이름으로 확인합니다.</p></div>
+    <form class="card" id="checkform" novalidate>
+      <div class="row">
+        <label class="f">학번 <input id="csid" inputmode="numeric" maxlength="5" autocomplete="off"></label>
+        <label class="f">이름 <input id="cname" maxlength="20" autocomplete="off"></label>
+      </div>
+      <button class="btn ghost" type="submit">확인하기</button>
+      <p class="msg" id="cmsg" role="status"></p>
+    </form>
+  </section>
+
+  <footer class="bon-footer">
+    <p class="bon-footer-info">받는 정보: 학번·이름·고른 프로그램(학교 구글 시트에 저장, 행사 운영·출석 확인에만 쓰고 행사가 끝난 뒤 지웁니다). 신청을 바꿔야 하는 특별한 사정(질병 등)이 있으면 진로진학부 선생님께 직접 말씀드리세요.</p>
+    <p>© 봉일천고등학교 진로진학부</p>
+  </footer>
+</main>
+
+<dialog id="confirm" aria-labelledby="cf-h">
+  <h2 id="cf-h">이대로 신청할까요?</h2>
+  <dl id="cf-dl"></dl>
+  <p class="warn">신청한 뒤에는 바꾸거나 취소할 수 없습니다.</p>
+  <div class="dlg-btns">
+    <button class="btn ghost" type="button" id="cf-no">다시 고르기</button>
+    <button class="btn" type="button" id="cf-yes">신청 확정</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const app = $('app');
+  const END = (app.dataset.endpoint || '').trim();
+
+  // 서버(Apps Script)가 아직 없을 때 화면에 보여 줄 기본값. 실제 값은 시트 [설정] 탭에서 온다
+  let programs = [
+    { id: 'crew', name: '항공승무원', time: '1·2교시', room: '화학실', dog: false },
+    { id: 'dog', name: '반려견 지도사', time: '1·2교시', room: '지구과학실', dog: true },
+    { id: 'fashion', name: '패션디자이너', time: '1·2교시', room: '물리실', dog: false },
+    { id: 'color', name: '퍼스널컬러', time: '3·4교시', room: '화학실', dog: false },
+    { id: 'bake', name: '베이킹&바리스타', time: '5·6교시', room: '기술가사실', dog: false },
+  ];
+  let open = false, busy = false;
+
+  const ERR = {
+    sid: '학번 5자리를 바르게 적어 주세요. (예: 2학년 3반 15번 → 20315)',
+    name: '이름을 한글(또는 영문)로 바르게 적어 주세요.',
+    roster: '학번과 이름이 학생 명단과 맞지 않습니다. 오타가 없는지 확인하고, 그래도 안 되면 진로진학부 선생님께 말씀하세요.',
+    full: '방금 그 프로그램 정원이 다 찼습니다. 다른 프로그램을 골라 주세요.',
+    notyet: '아직 신청 기간이 아닙니다.',
+    closed: '신청 기간이 끝났습니다.',
+    agree: '불참·취소 금지 안내에 동의해야 신청할 수 있습니다.',
+    dog: '반려견 지도사는 두 가지 확인(개를 무서워하지 않음, 알레르기 없음)을 모두 해야 신청할 수 있습니다.',
+    busy: '신청하는 학생이 많아 잠시 밀렸습니다. 몇 초 뒤 다시 눌러 주세요.',
+    bad: '잘못된 요청입니다. 화면을 새로 고친 뒤 다시 해 주세요.',
+    error: '처리 중 문제가 생겼습니다. 잠시 뒤 다시 해 주세요.',
+    net: '인터넷 연결을 확인하고 다시 해 주세요.',
+  };
+
+  const fmt = t => new Date(t).toLocaleString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function render() {
+    // 시간표: 시간 순(같은 시간은 장소 순)
+    const order = t => parseInt(t, 10) || 99;
+    $('tt').innerHTML = [...programs].sort((a, b) => order(a.time) - order(b.time))
+      .map(p => `<tr><td>${esc(p.time)}</td><td>${esc(p.room)}</td><td><b>${esc(p.name)}</b>${p.dog ? ' 🐶' : ''}</td></tr>`).join('');
+
+    const picked = (document.querySelector('input[name=prog]:checked') || {}).value;
+    $('progs').innerHTML = programs.map(p => {
+      const has = typeof p.count === 'number' && p.cap > 0;
+      const left = has ? Math.max(p.cap - p.count, 0) : null;
+      const full = has && left === 0;
+      const seat = !has ? '' : full ? '<p class="seat is-full">마감 (정원 ' + p.cap + '명)</p>'
+        : `<p class="seat${left <= 5 ? ' is-low' : ''}">남은 자리 ${left}명 / 정원 ${p.cap}명</p>`;
+      const bar = has ? `<div class="bar" aria-hidden="true"><i style="width:${Math.min(100, p.count / p.cap * 100)}%"></i></div>` : '';
+      return `<label class="prog"><input type="radio" name="prog" value="${esc(p.id)}"${full || !open ? ' disabled' : ''}${picked === p.id && !full ? ' checked' : ''}>
+        <h3>${esc(p.name)}</h3><p class="meta">${esc(p.time)} · ${esc(p.room)}</p>
+        ${p.dog ? '<p class="dog">🐶 실제 강아지와 함께하는 수업 — 개를 무서워하거나 알레르기가 있으면 신청 불가</p>' : ''}
+        ${seat}${bar}</label>`;
+    }).join('');
+    sync();
+  }
+
+  function sync() {
+    const p = current();
+    const dog = !!(p && p.dog);
+    $('dogbox').hidden = $('dogbox2').hidden = !dog;
+    if (!dog) $('dog1').checked = $('dog2').checked = false;
+    const ok = open && !busy && p && /^\d{5}$/.test($('sid').value.trim()) && $('name').value.trim().length >= 2
+      && $('agree').checked && (!dog || ($('dog1').checked && $('dog2').checked));
+    $('submit').disabled = !ok;
+  }
+  const current = () => {
+    const v = (document.querySelector('input[name=prog]:checked') || {}).value;
+    return programs.find(p => p.id === v);
+  };
+
+  async function api(body) {
+    const r = await fetch(END, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    return r.json();
+  }
+
+  async function load() {
+    if (!END) {
+      $('state').textContent = '신청 준비 중입니다. 선생님이 신청 시작을 알려 주면 다시 들어와 주세요.';
+      $('state').className = 'state is-bad';
+      render(); return;
+    }
+    try {
+      const r = await fetch(END + '?action=status', { cache: 'no-store' });
+      const d = await r.json();
+      if (!d.ok) throw new Error();
+      programs = d.programs;
+      if (d.date) $('evdate').textContent = ' 행사일: ' + d.date;
+      const now = d.now;
+      open = !(d.start && now < d.start) && !(d.end && now > d.end);
+      const s = $('state');
+      if (d.start && now < d.start) { s.textContent = `신청은 ${fmt(d.start)}에 시작합니다.`; s.className = 'state is-bad'; }
+      else if (d.end && now > d.end) { s.textContent = '신청 기간이 끝났습니다. 내 신청은 아래 "내 신청 확인"에서 볼 수 있습니다.'; s.className = 'state is-bad'; }
+      else { s.textContent = d.end ? `신청 기간: ${fmt(d.end)}까지 (선착순, 정원이 차면 마감)` : '신청 중입니다. (선착순, 정원이 차면 마감)'; s.className = 'state'; }
+    } catch (e) {
+      $('state').textContent = '신청 현황을 불러오지 못했습니다. 잠시 뒤 새로 고침해 주세요.';
+      $('state').className = 'state is-bad';
+    }
+    render();
+  }
+
+  // 학번은 숫자만
+  ['sid', 'csid'].forEach(id => $(id).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5); }));
+  $('form').addEventListener('input', sync);
+  $('form').addEventListener('change', sync);
+
+  $('form').addEventListener('submit', e => {
+    e.preventDefault();
+    if ($('submit').disabled) return;
+    const sid = $('sid').value.trim();
+    if (!/^[1-3]\d{4}$/.test(sid) || +sid.slice(1, 3) < 1 || +sid.slice(3) < 1) { $('msg').className = 'msg is-bad'; $('msg').textContent = ERR.sid; return; }
+    const p = current();
+    $('cf-dl').innerHTML = `<dt>학번</dt><dd>${esc(sid)}</dd><dt>이름</dt><dd>${esc($('name').value.trim())}</dd>
+      <dt>프로그램</dt><dd>${esc(p.name)}</dd><dt>시간·장소</dt><dd>${esc(p.time)} · ${esc(p.room)}</dd>`;
+    $('confirm').showModal();
+  });
+  $('cf-no').addEventListener('click', () => $('confirm').close());
+  $('cf-yes').addEventListener('click', async () => {
+    $('confirm').close();
+    const p = current();
+    busy = true; sync();
+    $('submit').textContent = '신청 보내는 중…';
+    $('msg').className = 'msg'; $('msg').textContent = '';
+    try {
+      const d = await api({
+        action: 'apply', sid: $('sid').value.trim(), name: $('name').value.trim(), program: p.id,
+        agree: $('agree').checked, dogOk: p.dog ? ($('dog1').checked && $('dog2').checked) : false, website: $('website').value,
+      });
+      if (d.ok) {
+        $('formsec').hidden = true;
+        $('donesec').hidden = false;
+        $('done').innerHTML = `<h2>✅ 신청이 완료되었습니다</h2>
+          <p>${esc($('sid').value.trim())} ${esc($('name').value.trim())}</p>
+          <p class="big">${esc(d.program)}</p>
+          <p><b>${d.date ? esc(d.date) + ' ' : ''}${esc(d.time)} · ${esc(d.room)}</b></p>
+          <p class="hint">신청 시각 ${esc(d.at)} · 이 화면을 캡처해 두세요. 변경·취소는 할 수 없고, 꼭 참여해야 합니다.</p>`;
+        $('donesec').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (d.code === 'dup') {
+        $('msg').className = 'msg is-bad';
+        $('msg').textContent = `이미 신청한 학번입니다: ${d.program} (${d.time} · ${d.room}). 한 사람당 1개만 신청할 수 있고 바꿀 수 없습니다.`;
+      } else {
+        $('msg').className = 'msg is-bad';
+        $('msg').textContent = ERR[d.code] || ERR.error;
+        if (d.code === 'full' || d.code === 'closed' || d.code === 'notyet') load();
+      }
+    } catch (err) {
+      $('msg').className = 'msg is-bad'; $('msg').textContent = ERR.net;
+    } finally {
+      busy = false; $('submit').textContent = '신청하기'; sync();
+    }
+  });
+
+  $('checkform').addEventListener('submit', async e => {
+    e.preventDefault();
+    const m = $('cmsg');
+    if (!END) { m.className = 'msg is-bad'; m.textContent = '아직 신청을 받지 않습니다.'; return; }
+    m.className = 'msg'; m.textContent = '확인하는 중…';
+    try {
+      const d = await api({ action: 'check', sid: $('csid').value.trim(), name: $('cname').value.trim() });
+      if (!d.ok) { m.className = 'msg is-bad'; m.textContent = ERR[d.code] || ERR.error; }
+      else if (!d.found) { m.className = 'msg is-bad'; m.textContent = '이 학번·이름으로 들어온 신청이 없습니다.'; }
+      else { m.className = 'msg is-ok'; m.textContent = `신청 확인: ${d.program} · ${d.date ? d.date + ' ' : ''}${d.time} · ${d.room}`; }
+    } catch (err) { m.className = 'msg is-bad'; m.textContent = ERR.net; }
+  });
+
+  load();
+  // 남은 자리를 20초마다 새로 고친다(화면이 보일 때만)
+  setInterval(() => { if (END && !document.hidden && $('donesec').hidden && !busy) load(); }, 20000);
+})();
+</script>
+</body>
+</html>
