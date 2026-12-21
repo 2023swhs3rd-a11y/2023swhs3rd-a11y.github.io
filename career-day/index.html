@@ -246,10 +246,10 @@
     closed: '신청 기간이 끝났습니다.',
     agree: '불참·취소 금지 안내에 동의해야 신청할 수 있습니다.',
     dog: '반려견 지도사는 두 가지 확인(개를 무서워하지 않음, 알레르기 없음)을 모두 해야 신청할 수 있습니다.',
-    busy: '신청이 몰려 여러 번 다시 보냈지만 처리하지 못했습니다. 30초쯤 뒤 다시 눌러 주세요. (이미 저장됐다면 "이미 신청" 안내가 나옵니다)',
+    busy: '신청하는 학생이 많아 잠시 밀렸습니다. 몇 초 뒤 다시 눌러 주세요.',
     bad: '잘못된 요청입니다. 화면을 새로 고친 뒤 다시 해 주세요.',
     error: '처리 중 문제가 생겼습니다. 잠시 뒤 다시 해 주세요.',
-    net: '연결이 끊기거나 서버가 붐벼 처리하지 못했습니다. 30초쯤 뒤 다시 누르거나, 아래 "내 신청 확인"으로 저장됐는지 먼저 확인하세요.',
+    net: '인터넷 연결을 확인하고 다시 해 주세요.',
   };
 
   const fmt = t => new Date(t).toLocaleString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' });
@@ -291,41 +291,9 @@
     return programs.find(p => p.id === v);
   };
 
-  // 응답이 40초 넘게 없으면 끊는다(구글 쪽이 밀리면 JSON 대신 오류 화면이 오므로 그때도 '연결 오류'로 본다)
   async function api(body) {
-    const ac = new AbortController();
-    const t = setTimeout(() => ac.abort(), 40000);
-    try {
-      const r = await fetch(END, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ac.signal });
-      return await r.json();
-    } finally { clearTimeout(t); }
-  }
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-  // 신청이 몰릴 때: 서버가 바쁘거나(busy) 연결이 끊기면 학생이 다시 누르지 않아도 조금씩 간격을 두고 다시 보낸다.
-  // 간격에 무작위 값을 섞어, 같은 순간에 실패한 학생들이 또 같은 순간에 몰리지 않게 한다.
-  async function applyWithRetry(body) {
-    const waits = [2000, 4000, 7000, 10000, 15000];
-    for (let i = 0; ; i++) {
-      let d;
-      try { d = await api(body); } catch (e) { d = { ok: false, code: 'net' }; }
-      const again = ['busy', 'net', 'error'].includes(d.code);
-      if (d.ok || !again || i >= waits.length) return { d, retried: i > 0 };
-      $('submit').textContent = `신청이 몰려 순서를 기다리는 중… (${i + 1}/${waits.length}) 창을 닫지 마세요`;
-      await sleep(waits[i] * (0.7 + Math.random() * 0.6));
-    }
-  }
-
-  function showDone(d) {
-    $('formsec').hidden = true;
-    $('next').hidden = true;
-    $('donesec').hidden = false;
-    $('done').innerHTML = `<h2>✅ 신청이 완료되었습니다</h2>
-      <p>${esc($('sid').value.trim())} ${esc($('name').value.trim())}</p>
-      <p class="big">${esc(d.program)}</p>
-      <p><b>${d.date ? esc(d.date) + ' ' : ''}${esc(d.time)} · ${esc(d.room)}</b></p>
-      <p class="hint">${d.at ? '신청 시각 ' + esc(d.at) + ' · ' : ''}이 화면을 캡처해 두세요. 변경·취소는 할 수 없고, 꼭 참여해야 합니다.</p>`;
-    $('donesec').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const r = await fetch(END, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    return r.json();
   }
 
   async function load() {
@@ -390,15 +358,20 @@
     $('submit').textContent = '신청 보내는 중…';
     $('msg').className = 'msg'; $('msg').textContent = '';
     try {
-      const { d, retried } = await applyWithRetry({
+      const d = await api({
         action: 'apply', sid: $('sid').value.trim(), name: $('name').value.trim(), program: p.id,
         agree: $('agree').checked, dogOk: p.dog ? ($('dog1').checked && $('dog2').checked) : false, website: $('website').value,
       });
       if (d.ok) {
-        showDone(d);
-      } else if (d.code === 'dup' && retried && d.program === p.name) {
-        // 앞선 시도가 사실은 저장됐는데 응답만 못 받은 경우: 같은 프로그램이면 완료로 보여 준다
-        showDone(d);
+        $('formsec').hidden = true;
+        $('next').hidden = true;
+        $('donesec').hidden = false;
+        $('done').innerHTML = `<h2>✅ 신청이 완료되었습니다</h2>
+          <p>${esc($('sid').value.trim())} ${esc($('name').value.trim())}</p>
+          <p class="big">${esc(d.program)}</p>
+          <p><b>${d.date ? esc(d.date) + ' ' : ''}${esc(d.time)} · ${esc(d.room)}</b></p>
+          <p class="hint">신청 시각 ${esc(d.at)} · 이 화면을 캡처해 두세요. 변경·취소는 할 수 없고, 꼭 참여해야 합니다.</p>`;
+        $('donesec').scrollIntoView({ behavior: 'smooth', block: 'center' });
       } else if (d.code === 'dup') {
         $('msg').className = 'msg is-bad';
         $('msg').textContent = `이미 신청한 학번입니다: ${d.program} (${d.time} · ${d.room}). 한 사람당 1개만 신청할 수 있고 바꿀 수 없습니다.`;
@@ -428,13 +401,8 @@
   });
 
   load();
-  // 남은 자리를 30~45초마다 새로 고친다(화면이 보일 때만). 학생마다 간격을 달리해 서버에 한꺼번에 몰리지 않게 한다
-  (function poll() {
-    setTimeout(async () => {
-      if (END && !document.hidden && $('donesec').hidden && !busy && !$('confirm').open) await load();
-      poll();
-    }, 30000 + Math.random() * 15000);
-  })();
+  // 남은 자리를 20초마다 새로 고친다(화면이 보일 때만)
+  setInterval(() => { if (END && !document.hidden && $('donesec').hidden && !busy) load(); }, 20000);
 })();
 </script>
 </body>
