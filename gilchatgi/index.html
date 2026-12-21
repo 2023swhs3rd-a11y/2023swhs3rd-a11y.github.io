@@ -25,6 +25,8 @@
   .info ol { margin: 12px 0 0; padding-left: 1.3em; font-size: .93rem; }
   .info ol li + li { margin-top: 6px; }
   .info .phone { white-space: nowrap; }
+  .info dd a { display: inline-block; padding: 6px 0; }
+  .linkbtn { padding: 10px 6px !important; }
   @media (max-width: 560px) { .info dl { grid-template-columns: 1fr; gap: 0; } .info dd { margin-bottom: 8px; } }
   .state { margin: 14px 0 0; font-weight: 700; padding: 10px 14px; border-radius: var(--bon-radius-sm); background: color-mix(in srgb, var(--bon-accent) 10%, var(--bon-card)); color: var(--bon-accent); }
   .state.is-bad { background: color-mix(in srgb, var(--bad) 9%, var(--bon-card)); color: var(--bad); }
@@ -78,7 +80,8 @@
   .mk th, .mk td { padding: 6px 8px; border-top: 1px solid var(--bon-line); text-align: left; }
   .mk thead th { font-size: .8rem; color: var(--bon-muted); font-weight: 600; }
   .mk input { margin: 0; padding: 8px; text-align: center; }
-  .mk td:first-child { font-weight: 700; color: var(--bon-text); white-space: nowrap; width: 30%; }
+  .mk td:first-child { font-weight: 700; color: var(--bon-text); width: 32%; word-break: keep-all; }
+  @media (max-width: 400px) { .mk th, .mk td { padding: 6px 4px; } .mk td:first-child { font-size: .85rem; } }
 
   .chk { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--bon-radius-sm); background: color-mix(in srgb, var(--bad) 7%, var(--bon-card)); border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent); cursor: pointer; font-size: .95rem; }
   .chk input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--bon-accent); }
@@ -122,7 +125,8 @@
     </dl>
     <ol>
       <li>원활한 상담을 위해 학생들이 작성한 상담신청서 및 성적자료, 학교생활기록부 등이 상담교사에게 일시적으로 제공될 수 있습니다. <b>모든 상담 자료는 상담 후 파기됩니다.</b></li>
-      <li>제공 가능한 상담인원보다 신청이 많은 경우 <b>신청서를 성실히 작성한 학생, 2학년 학생</b> 등을 우선 선발하여 통보합니다.</li>
+      <li>제공 가능한 상담인원보다 신청이 많은 경우 <b>신청서를 성실히 작성한 학생, 2학년 학생</b> 등을 우선 선발합니다.</li>
+      <li><b>상담이 확정된 학생에게는 별도로 문자메시지(SMS)로 통보</b>합니다(상담 시각·장소 안내). 학생 연락처를 정확히 적어 주세요.</li>
       <li>학부모님이 상담에 참여하실 수 있습니다. (<b>학생만 ○ / 학생+학부모 ○ / 학부모만 ✕</b>) 다만 인원 조율과 예산 규정 등의 이유로 상담시간이 비교적 짧다(30분)는 점 양해 부탁드립니다.</li>
     </ol>
   </div>
@@ -141,7 +145,7 @@
         </label>
         <label class="f">학생 연락처<span class="req">*</span>
           <input type="tel" id="sphone" inputmode="tel" maxlength="13" autocomplete="off" placeholder="010-0000-0000">
-          <span class="hint">선발 결과를 이 번호로 알립니다. "내 신청 확인"에도 씁니다.</span>
+          <span class="hint">상담이 확정되면 이 번호로 문자메시지를 보냅니다. "내 신청 확인"에도 씁니다.</span>
         </label>
         <label class="f">학부모 연락처<span class="req" id="preq" hidden>*</span>
           <input type="tel" id="pphone" inputmode="tel" maxlength="13" autocomplete="off" placeholder="010-0000-0000">
@@ -281,7 +285,7 @@
 
   $('mocks').innerHTML = MONTHS.map((m, i) => `<details class="month"${i === 0 ? ' open' : ''} data-month="${m}"><summary>${m} 모의고사 <em></em></summary>
     <table class="mk"><thead><tr><th scope="col">과목</th><th scope="col">백분위·원점수</th><th scope="col">등급</th></tr></thead><tbody>${
-      MOCK_ROWS.map(([label, a, b, unit]) => `<tr><td>${label}</td>
+      MOCK_ROWS.map(([label, a, b, unit]) => `<tr><td data-lab="${a}">${label}</td>
         <td><input type="number" inputmode="numeric" min="0" max="100" step="1" data-m="${m}" data-k="${a}" placeholder="${unit}" aria-label="${m} ${label} ${unit}"></td>
         <td><input type="number" inputmode="numeric" min="1" max="9" step="1" data-m="${m}" data-k="${b}" placeholder="1~9" aria-label="${m} ${label} 등급"></td></tr>`).join('')
     }</tbody></table></details>`).join('');
@@ -321,6 +325,14 @@
   const attendVal = () => (document.querySelector('input[name=attend]:checked') || {}).value || '';
   function syncAttend() { $('preq').hidden = attendVal() !== 'both'; }
   document.querySelectorAll('input[name=attend]').forEach(r => r.addEventListener('change', syncAttend));
+  // 탐구 과목명을 적으면 모의고사 표의 '탐구 1·2' 이름도 바꾼다
+  function tamLabels() {
+    [['t1name', 't1_p', '탐구 1'], ['t2name', 't2_p', '탐구 2']].forEach(([id, k, def]) => {
+      const v = $(id).value.trim() || def;
+      document.querySelectorAll(`td[data-lab="${k}"]`).forEach(td => { td.textContent = v; });
+    });
+  }
+  ['t1name', 't2name'].forEach(id => $(id).addEventListener('input', tamLabels));
   function monthBadge() {
     document.querySelectorAll('details.month').forEach(dt => {
       const n = [...dt.querySelectorAll('input')].filter(i => i.value !== '').length;
@@ -442,7 +454,7 @@
       $('done').innerHTML = `<h2>✅ 신청서가 ${r.updated ? '수정되었습니다' : '제출되었습니다'}</h2>
         <p><b>${esc(d.sid)} ${esc(d.name)}</b> · ${d.attend === 'both' ? '학생 + 학부모' : '학생만'} 참여</p>
         <p>${r.updated ? '수정' : '제출'} 시각 ${esc(r.at)}</p>
-        <p class="hint">신청이 많으면 성실히 작성한 학생, 2학년 학생 등을 우선 선발하여 적어 주신 연락처로 통보합니다.<br>
+        <p class="hint"><b>상담이 확정되면 적어 주신 학생 연락처로 별도 문자메시지(SMS)를 보냅니다.</b> 신청이 많으면 성실히 작성한 학생, 2학년 학생 등을 우선 선발합니다.<br>
         신청 기간 안에는 같은 학번·학생 연락처로 다시 내면 새 내용으로 고쳐집니다.</p>
         <button type="button" class="btn ghost" id="again" style="max-width:260px;margin:14px auto 0">신청서 고치기</button>`;
       $('again').addEventListener('click', () => { $('form').hidden = false; $('donesec').hidden = true; $('form').scrollIntoView({ behavior: 'smooth' }); });
@@ -470,12 +482,12 @@
           ? ` 🎉 상담 대상으로 선발되었습니다.${r.result.time ? ' 시각: ' + r.result.time + '.' : ''}${r.result.room ? ' 장소: ' + r.result.room + '.' : ''}`
           : ' 아쉽게도 이번 상담 대상에 선발되지 않았습니다.';
         if (r.result.note) t += ' ' + r.result.note;
-      } else t += ' 선발 결과는 발표 뒤 이곳과 문자로 안내합니다.';
+      } else t += ' 상담이 확정되면 별도 문자메시지(SMS)로 알려 드립니다.';
       m.className = 'msg is-ok'; m.textContent = t;
     } catch (err) { m.className = 'msg is-bad'; m.textContent = ERR.net[1]; }
   });
 
-  restore(); syncAttend(); monthBadge(); load();
+  restore(); syncAttend(); monthBadge(); tamLabels(); load();
 })();
 </script>
 </body>
