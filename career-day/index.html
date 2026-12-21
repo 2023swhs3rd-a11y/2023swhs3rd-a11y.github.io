@@ -69,6 +69,30 @@
   .msg:empty { display: none; }
   .msg.is-bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 9%, var(--bon-card)); }
   .msg.is-ok { color: var(--bon-accent); background: color-mix(in srgb, var(--bon-accent) 10%, var(--bon-card)); }
+  /* 휴대폰: 프로그램을 고르면 아래에 "다음 단계" 막대가 떠서 학번 칸으로 바로 데려간다 */
+  .next { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px var(--bon-gutter) calc(10px + env(safe-area-inset-bottom)); background: var(--bon-card); border-top: 1px solid var(--bon-line); box-shadow: 0 -6px 20px rgba(0,0,0,.08); }
+  .next p { flex: 1; min-width: 0; margin: 0; font-size: .9rem; color: var(--bon-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .next p b { color: var(--bon-text); }
+  .next button { flex: none; padding: 10px 14px; border: 0; border-radius: var(--bon-radius-sm); background: var(--bon-accent); color: #fff; font-weight: 800; font-size: .95rem; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { .next button { color: #042f2e; } }
+  @media (min-width: 761px) { .next { display: none !important; } }
+  @media (max-width: 760px) { body:has(.next:not([hidden])) { padding-bottom: 72px; } }
+
+  @media (max-width: 560px) {
+    .bon-header { padding-top: 20px; }
+    .rules { padding: 14px 14px 14px 12px; }
+    .rules ul { padding-left: 1.1em; font-size: .95rem; }
+    section { margin-top: 28px; }
+    .tt th, .tt td { padding: 9px 8px; font-size: .9rem; }
+    .tt td:first-child, .tt td:nth-child(2) { white-space: nowrap; }
+    .progs { gap: 10px; }
+    .prog { padding: 13px 14px 12px; }
+    .prog h3 { font-size: 1.05rem; }
+    .card { padding: 16px; }
+    .btn { padding: 15px; }
+    dialog { padding: 18px; }
+    dialog dl { gap: 6px 12px; }
+  }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
   .done { text-align: center; padding: 28px 20px; border: 3px solid var(--bon-accent); }
@@ -182,6 +206,11 @@
   </footer>
 </main>
 
+<div class="next" id="next" hidden>
+  <p>선택: <b id="next-name"></b></p>
+  <button type="button" id="next-go">학번·이름 적기 ↓</button>
+</div>
+
 <dialog id="confirm" aria-labelledby="cf-h">
   <h2 id="cf-h">이대로 신청할까요?</h2>
   <dl id="cf-dl"></dl>
@@ -294,6 +323,20 @@
 
   // 학번은 숫자만
   ['sid', 'csid'].forEach(id => $(id).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5); }));
+  // 휴대폰: 프로그램을 고른 뒤 입력 칸이 화면 밖에 있으면 아래 막대를 띄운다
+  const formCard = document.querySelector('#form .card');
+  let formSeen = false;
+  new IntersectionObserver(es => { formSeen = es[0].isIntersecting; nextBar(); }, { threshold: 0.15 }).observe(formCard);
+  function nextBar() {
+    const p = current();
+    $('next').hidden = !p || formSeen || !$('donesec').hidden;
+    if (p) $('next-name').textContent = p.name;
+  }
+  $('next-go').addEventListener('click', () => {
+    formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => $('sid').focus({ preventScroll: true }), 400);
+  });
+  $('form').addEventListener('change', nextBar);
   $('form').addEventListener('input', sync);
   $('form').addEventListener('change', sync);
 
@@ -321,6 +364,7 @@
       });
       if (d.ok) {
         $('formsec').hidden = true;
+        $('next').hidden = true;
         $('donesec').hidden = false;
         $('done').innerHTML = `<h2>✅ 신청이 완료되었습니다</h2>
           <p>${esc($('sid').value.trim())} ${esc($('name').value.trim())}</p>
