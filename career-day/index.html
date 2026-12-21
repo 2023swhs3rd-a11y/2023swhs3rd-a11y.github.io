@@ -131,7 +131,8 @@
       <li><b>반려견 지도사</b> 수업에는 <b>실제 강아지</b>가 옵니다. <b>개를 무서워하거나 개(동물 털) 알레르기가 있는 학생은 신청할 수 없습니다.</b></li>
     </ul>
   </div>
-  <p class="state" id="state" aria-live="polite">신청 현황을 불러오는 중…</p>
+  <!-- 신청 기간은 시트 [설정] 탭 I2(시작)·I3(마감, 비우면 마감 시각 없음)에서 읽어 와 아래 글을 바꾼다 -->
+  <p class="state" id="state" aria-live="polite">신청 기간: 2026.12.21.(월) 17:30 ~ (선착순)</p>
 
   <section aria-labelledby="tt-h">
     <div class="bon-sec"><h2 id="tt-h">시간표</h2><p>정해진 시간에 해당 교실로 가세요.</p></div>
@@ -252,7 +253,14 @@
     net: '인터넷 연결을 확인하고 다시 해 주세요.',
   };
 
-  const fmt = t => new Date(t).toLocaleString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  // 2026.12.21.(월) 17:30 꼴(한국 시각)
+  const fmt = t => {
+    const o = {};
+    new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date(t)).forEach(x => { o[x.type] = x.value; });
+    return `${o.year}.${o.month}.${o.day}.(${o.weekday}) ${o.hour}:${o.minute}`;
+  };
+  const period = d => `신청 기간: ${d.start ? fmt(d.start) : ''} ~ ${d.end ? fmt(d.end) + ' ' : ''}(선착순)`;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function render() {
@@ -311,9 +319,9 @@
       const now = d.now;
       open = !(d.start && now < d.start) && !(d.end && now > d.end);
       const s = $('state');
-      if (d.start && now < d.start) { s.textContent = `신청은 ${fmt(d.start)}에 시작합니다.`; s.className = 'state is-bad'; }
-      else if (d.end && now > d.end) { s.textContent = '신청 기간이 끝났습니다. 내 신청은 아래 "내 신청 확인"에서 볼 수 있습니다.'; s.className = 'state is-bad'; }
-      else { s.textContent = d.end ? `신청 기간: ${fmt(d.end)}까지 (선착순, 정원이 차면 마감)` : '신청 중입니다. (선착순, 정원이 차면 마감)'; s.className = 'state'; }
+      if (d.start && now < d.start) { s.textContent = `${period(d)} · 아직 시작 전입니다. 시작 시각이 되면 화면이 저절로 열립니다.`; s.className = 'state is-bad'; }
+      else if (d.end && now > d.end) { s.textContent = `${period(d)} · 신청 기간이 끝났습니다. 내 신청은 아래 "내 신청 확인"에서 볼 수 있습니다.`; s.className = 'state is-bad'; }
+      else { s.textContent = `${period(d)} · 지금 신청할 수 있습니다. 정원이 차면 마감합니다.`; s.className = 'state'; }
     } catch (e) {
       $('state').textContent = '신청 현황을 불러오지 못했습니다. 잠시 뒤 새로 고침해 주세요.';
       $('state').className = 'state is-bad';
