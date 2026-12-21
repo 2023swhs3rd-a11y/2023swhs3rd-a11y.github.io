@@ -1,0 +1,47 @@
+/* 길찾기 상담카드 모양(card.js 와 짝). 화면·인쇄 모두 흰 종이처럼 보이게 색을 고정한다 */
+.gc-card {
+  --gc-line: #9ca3af; --gc-head: #eef2ff; --gc-ink: #111827; --gc-muted: #6b7280; --gc-accent: #4338ca;
+  background: #fff; color: var(--gc-ink); font-size: 13px; line-height: 1.5;
+  width: 100%; max-width: 760px; margin: 0 auto; padding: 22px 24px; box-sizing: border-box;
+  border: 1px solid #d1d5db; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.08);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.gc-card * { box-sizing: border-box; }
+.gc-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid var(--gc-ink); padding-bottom: 8px; margin-bottom: 10px; }
+.gc-kicker { margin: 0; font-size: 11px; color: var(--gc-muted); font-weight: 700; }
+.gc-head h2 { margin: 2px 0 0; font-size: 20px; letter-spacing: -0.02em; color: var(--gc-ink); }
+.gc-slot { display: flex; gap: 6px; margin: 0; flex-wrap: wrap; }
+.gc-slot div { border: 1px solid var(--gc-line); border-radius: 4px; padding: 2px 8px; min-width: 86px; }
+.gc-slot dt { font-size: 10px; color: var(--gc-muted); }
+.gc-slot dd { margin: 0; font-weight: 700; min-height: 1.4em; }
+
+.gc-t { width: 100%; border-collapse: collapse; margin-top: 8px; table-layout: auto; }
+.gc-t th, .gc-t td { border: 1px solid var(--gc-line); padding: 5px 7px; vertical-align: top; text-align: left; }
+.gc-t th { background: var(--gc-head); font-weight: 700; white-space: nowrap; width: 1%; }
+.gc-t thead th { text-align: center; width: auto; }
+.gc-t .gc-n { text-align: center; width: 38px; }
+.gc-strong { font-weight: 800; font-size: 14px; }
+.gc-sg { display: inline-block; margin: 0 12px 2px 0; }
+.gc-sg b { color: var(--gc-accent); margin-right: 3px; }
+.gc-mock td, .gc-mock tbody th { text-align: center; white-space: nowrap; }
+.gc-mock thead th small { display: block; font-weight: 400; font-size: 10px; color: var(--gc-muted); }
+.gc-mock td.gc-warn { background: #fef3c7; }
+.gc-text td { min-height: 44px; height: 44px; }
+.gc-text td.gc-q { height: 80px; }
+.gc-memo td { height: 120px; }
+.gc-empty { color: #9ca3af; }
+.gc-foot { margin: 8px 0 0; font-size: 10.5px; color: var(--gc-muted); text-align: right; }
+
+/* 좁은 화면: 카드를 종이 폭(760px) 그대로 그리고 화면 폭에 맞춰 줄여 보여 준다(card.js 의 GilCard.fit) */
+.gc-fit { overflow: hidden; }
+.gc-fit > .gc-card { width: 760px; max-width: none; transform-origin: top left; }
+
+@media print {
+  .gc-fit { height: auto !important; overflow: visible; }
+  .gc-fit > .gc-card { width: 100%; transform: none !important; }
+  .gc-card { border: 0; box-shadow: none; border-radius: 0; max-width: none; padding: 0; font-size: 11.5px; }
+  .gc-card + .gc-card, .gc-break { break-before: page; }
+  .gc-t, .gc-t tr { break-inside: avoid; }
+  .gc-t th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .gc-mock td.gc-warn { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

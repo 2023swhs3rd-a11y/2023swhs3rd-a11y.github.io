@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>길찾기 상담카드 (선생님용)</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- 선생님용: 시트 메뉴 [길찾기 상담 › 상담카드 열기]에서 열쇠(#k=…)가 붙은 주소로 연다. 열쇠는 주소의 # 뒤라 이 사이트 서버로 가지 않는다 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="card.css?v=2">
+<style>
+  :root { --bon-accent: #4338ca; --bon-max: 900px; }
+  @media (prefers-color-scheme: dark) { :root { --bon-accent: #a5b4fc; } }
+  [hidden] { display: none !important; }
+  .bar { position: sticky; top: 0; z-index: 3; background: var(--bon-bg); padding: 12px 0; border-bottom: 1px solid var(--bon-line); }
+  .bar-in { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
+  .bar label { font-size: .82rem; font-weight: 600; color: var(--bon-muted); display: flex; flex-direction: column; gap: 3px; }
+  .bar select, .bar input { font: inherit; font-size: 1rem; padding: 8px 10px; border: 1px solid var(--bon-line); border-radius: 8px; background: var(--bon-card); color: var(--bon-text); }
+  .bar input { width: 140px; }
+  .print { margin-left: auto; padding: 10px 16px; font-weight: 800; font-size: 1rem; border: 0; border-radius: 8px; background: var(--bon-accent); color: #fff; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { .print { color: #1e1b4b; } }
+  .count { width: 100%; margin: 4px 0 0; font-size: .9rem; color: var(--bon-muted); }
+  .msg { margin: 24px 0; padding: 16px; border-radius: 10px; background: var(--bon-soft); color: var(--bon-text); }
+  #cards { display: grid; gap: 22px; padding: 22px 0 40px; }
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    body { background: #fff; }
+    .bon-bar, .bar, .bon-header, .msg, .bon-footer { display: none !important; }
+    .bon-wrap { max-width: none; padding: 0; }
+    #cards { display: block; padding: 0; }
+    #cards > .gc-fit + .gc-fit { break-before: page; }
+  }
+</style>
+</head>
+<body>
+<nav class="bon-bar" aria-label="진로진학부 사이트"><div class="bon-bar-in"><a href="/">봉일천고등학교 진로진학부</a><span aria-current="page">길찾기 상담카드 (선생님용)</span></div></nav>
+
+<!-- data-endpoint: 신청서(index.html)와 같은 Apps Script 웹 앱 주소 -->
+<main class="bon-wrap" id="app" data-endpoint="https://script.google.com/macros/s/AKfycbwAjamzMc33yAlY7aTKv4BLMlVuPn7-O5lPfgby2pXkfDVNPjk0Iq98KvyaNTwo3Q/exec">
+  <header class="bon-header">
+    <h1 class="bon-title" style="font-size:clamp(1.5rem,4vw,2.1rem)">길찾기 상담카드 미리보기·인쇄</h1>
+    <p class="bon-lead">상담 교사에게 줄 카드를 미리 보고, <b>인쇄 / PDF로 저장</b>을 누르면 한 학생이 A4 한 장으로 나옵니다. 인쇄 창의 대상에서 <b>"PDF로 저장"</b>을 고르면 PDF 파일이 됩니다.</p>
+  </header>
+
+  <div class="bar" id="bar" hidden>
+    <div class="bar-in">
+      <label>보기
+        <select id="who"><option value="selected">선발된 학생만</option><option value="all">신청한 학생 모두</option></select>
+      </label>
+      <label>상담 교사
+        <select id="teacher"><option value="">모두</option></select>
+      </label>
+      <label>정렬
+        <select id="sort"><option value="time">상담 시각순</option><option value="sid">학번순</option><option value="at">제출순</option></select>
+      </label>
+      <label>찾기
+        <input id="q" type="search" placeholder="학번·이름">
+      </label>
+      <button class="print" type="button" id="print">🖨 인쇄 / PDF로 저장</button>
+      <p class="count" id="count" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <p class="msg" id="msg">카드를 불러오는 중…</p>
+  <div id="cards"></div>
+
+  <footer class="bon-footer">
+    <p class="bon-footer-info">학생 개인정보가 담긴 화면입니다. 주소(열쇠 포함)를 다른 사람에게 보내지 말고, 인쇄한 카드와 PDF는 상담 후 파기하세요.</p>
+    <p>© 봉일천고등학교 진로진학부</p>
+  </footer>
+</main>
+
+<script src="card.js?v=2"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const END = $('app').dataset.endpoint;
+  const key = new URLSearchParams(location.hash.slice(1)).get('k') || '';
+  let rows = [];
+
+  function view() {
+    const who = $('who').value, t = $('teacher').value, q = $('q').value.trim();
+    let list = rows.filter(r => (who === 'all' || r.selected) && (!t || r.teacher === t) && (!q || (r.sid + r.name).includes(q)));
+    const by = $('sort').value;
+    const k = r => by === 'sid' ? r.sid : by === 'at' ? (r.atRaw || 0) : (r.timeSort || '~') + r.sid;
+    list = list.sort((a, b) => (k(a) > k(b) ? 1 : k(a) < k(b) ? -1 : 0));
+    $('cards').innerHTML = list.map(r => GilCard.wrap(GilCard.render(r, { memo: true }))).join('');
+    GilCard.fit($('cards'));
+    $('count').textContent = `${list.length}장 (전체 신청 ${rows.length}명, 선발 ${rows.filter(r => r.selected).length}명)`;
+    $('print').disabled = !list.length;
+    if (!list.length) $('cards').innerHTML = `<p class="msg">${who === 'selected' && !rows.some(r => r.selected) ? '아직 선발에 체크한 학생이 없습니다. 위 "보기"를 "신청한 학생 모두"로 바꾸거나, 시트 [신청] 탭의 선발 칸에 체크하세요.' : '조건에 맞는 학생이 없습니다.'}</p>`;
+  }
+
+  async function load() {
+    if (!key) { $('msg').textContent = '열쇠가 없는 주소입니다. 구글 시트의 메뉴 [길찾기 상담 › 상담카드 열기]에서 다시 열어 주세요.'; return; }
+    try {
+      const r = await (await fetch(END, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'cards', k: key }) })).json();
+      if (!r.ok) {
+        $('msg').textContent = r.code === 'key' ? '열쇠가 맞지 않습니다(새로 만들었다면 시트 메뉴에서 다시 여세요).' : r.code === 'busy' ? '잠시 뒤 다시 열어 주세요.' : '카드를 불러오지 못했습니다. 웹 앱을 새 버전으로 배포했는지 확인하세요.';
+        return;
+      }
+      rows = r.rows;
+      const teachers = [...new Set(rows.map(x => x.teacher).filter(Boolean))].sort();
+      teachers.forEach(t => { const o = document.createElement('option'); o.value = o.textContent = t; $('teacher').appendChild(o); });
+      if (!rows.some(x => x.selected)) $('who').value = 'all';
+      $('msg').hidden = true; $('bar').hidden = false;
+      view();
+    } catch (e) { $('msg').textContent = '인터넷 연결 또는 웹 앱 주소를 확인하세요.'; }
+  }
+
+  ['who', 'teacher', 'sort'].forEach(id => $(id).addEventListener('change', view));
+  $('q').addEventListener('input', view);
+  $('print').addEventListener('click', () => window.print());
+  addEventListener('resize', () => GilCard.fit($('cards')));
+  load();
+})();
+</script>
+</body>
+</html>

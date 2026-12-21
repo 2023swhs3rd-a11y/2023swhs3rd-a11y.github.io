@@ -11,6 +11,7 @@
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png">
 <link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="card.css?v=2">
 <style>
   :root { --bon-accent: #4338ca; --bon-max: 880px; --bad: #b91c1c; --warn: #b45309; }
   @media (prefers-color-scheme: dark) { :root { --bon-accent: #a5b4fc; --bad: #f87171; --warn: #fbbf24; } }
@@ -18,16 +19,19 @@
   h1, h2, h3 { color: var(--bon-text); }
 
   .info { margin-top: 18px; background: var(--bon-card); border: 1px solid var(--bon-line); border-radius: var(--bon-radius); box-shadow: var(--bon-shadow); padding: 18px 20px; }
-  .info dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+  .info dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; margin: 0; align-items: baseline; line-height: 1.6; }
   .info dt { font-weight: 700; color: var(--bon-text); }
-  .info dt::before { content: "■ "; color: var(--bon-accent); }
+  .info dt { display: flex; align-items: center; gap: 6px; }
+  .info dt::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 2px; background: var(--bon-accent); }
   .info dd { margin: 0; }
   .info ol { margin: 12px 0 0; padding-left: 1.3em; font-size: .93rem; }
   .info ol li + li { margin-top: 6px; }
   .info .phone { white-space: nowrap; }
-  .info dd a { display: inline-block; padding: 6px 0; }
+  .info dd a { padding: 6px 0; } /* 줄 높이는 그대로 두고 누르는 영역만 넓힌다 */
   .linkbtn { padding: 10px 6px !important; }
-  @media (max-width: 560px) { .info dl { grid-template-columns: 1fr; gap: 0; } .info dd { margin-bottom: 8px; } }
+  @media (max-width: 560px) { .info dl { grid-template-columns: 1fr; gap: 0; } .info dd { margin: 2px 0 10px 15px; } }
+  .info ol { padding-left: 1.5em; }
+  .info ol li { padding-left: 2px; }
   .state { margin: 14px 0 0; font-weight: 700; padding: 10px 14px; border-radius: var(--bon-radius-sm); background: color-mix(in srgb, var(--bon-accent) 10%, var(--bon-card)); color: var(--bon-accent); }
   .state.is-bad { background: color-mix(in srgb, var(--bad) 9%, var(--bon-card)); color: var(--bad); }
 
@@ -80,6 +84,11 @@
   .mk th, .mk td { padding: 6px 8px; border-top: 1px solid var(--bon-line); text-align: left; }
   .mk thead th { font-size: .8rem; color: var(--bon-muted); font-weight: 600; }
   .mk input { margin: 0; padding: 8px; text-align: center; }
+  .mk .na { color: var(--bon-muted); font-size: .82rem; text-align: center; }
+  .mk input.auto { color: var(--bon-accent); font-weight: 700; }
+  .mk-warn { margin: 6px 10px 10px; padding: 8px 10px; border-radius: 8px; font-size: .84rem; font-weight: 600; color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--bon-card)); }
+  .mk-warn:empty { display: none; }
+  .mk input.is-warn { outline: 2px solid var(--warn); }
   .mk td:first-child { font-weight: 700; color: var(--bon-text); width: 32%; word-break: keep-all; }
   @media (max-width: 400px) { .mk th, .mk td { padding: 6px 4px; } .mk td:first-child { font-size: .85rem; } }
 
@@ -101,6 +110,15 @@
   .done h2 { margin: 0 0 10px; color: var(--bon-accent); }
   .done p { margin: 6px 0; }
   section.chkbox { margin-top: 34px; }
+  dialog#preview { width: min(820px, calc(100% - 16px)); max-height: calc(100% - 24px); padding: 0; border: 0; border-radius: var(--bon-radius); background: var(--bon-bg); color: var(--bon-body); }
+  dialog#preview::backdrop { background: rgba(0,0,0,.5); }
+  .pv-head { position: sticky; top: 0; z-index: 1; padding: 14px 16px; background: var(--bon-card); border-bottom: 1px solid var(--bon-line); }
+  .pv-head h2 { margin: 0; font-size: 1.1rem; }
+  .pv-head p { margin: 4px 0 0; font-size: .86rem; color: var(--bon-muted); }
+  .pv-body { padding: 14px 10px; }
+  .pv-warn { margin: 0 6px 12px; padding: 10px 12px; border-radius: 10px; font-size: .88rem; font-weight: 600; color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--bon-card)); }
+  .pv-btns { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bon-card); border-top: 1px solid var(--bon-line); }
+  .pv-btns .btn { margin: 0; }
   .card { background: var(--bon-card); border: 1px solid var(--bon-line); border-radius: var(--bon-radius); box-shadow: var(--bon-shadow); padding: 18px 20px; }
 </style>
 </head>
@@ -190,11 +208,7 @@
       <span class="hint">5등급제 등급만 적습니다(1.00 ~ 5.00). 1학년은 1학기 성적만 있어도 됩니다.</span>
 
       <p class="f" style="margin:20px 0 6px;font-weight:700;color:var(--bon-text)">전국연합학력평가(모의고사) — 3·6·9·10월</p>
-      <span class="hint" style="margin-bottom:8px">본 시험만 적으세요. 국어·수학·탐구는 <b>백분위/등급</b>, 영어는 <b>원점수/등급</b>입니다.</span>
-      <div class="grid" style="margin:8px 0 10px">
-        <label class="f">탐구 1 과목명 <input type="text" id="t1name" maxlength="15" placeholder="예) 통합사회"></label>
-        <label class="f">탐구 2 과목명 <input type="text" id="t2name" maxlength="15" placeholder="예) 통합과학"></label>
-      </div>
+      <span class="hint" style="margin-bottom:10px">성적표를 보고 적으세요. 국어·수학·통합사회·통합과학은 <b>백분위</b>를 적으면 <b>등급이 자동으로</b> 채워집니다(성적표와 다르면 고치세요). 영어는 <b>등급만</b> 적습니다.</span>
       <div id="mocks"></div>
     </fieldset>
 
@@ -254,6 +268,16 @@
   </footer>
 </main>
 
+<dialog id="preview" aria-labelledby="pv-h">
+  <div class="pv-head"><h2 id="pv-h">제출 전 미리보기</h2><p>상담 선생님께 이런 상담카드로 전달됩니다. 빠진 곳이 없는지 확인하세요.</p></div>
+  <div class="pv-body"><p class="pv-warn" id="pv-warn" hidden></p><div id="pv-card"></div></div>
+  <div class="pv-btns">
+    <button class="btn ghost" type="button" id="pv-no">더 고치기</button>
+    <button class="btn" type="button" id="pv-yes">이대로 제출</button>
+  </div>
+</dialog>
+
+<script src="card.js?v=2"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -271,7 +295,8 @@
     '기타': ['경제수학', '기하', '미적분II'],
   };
   const MONTHS = ['3월', '6월', '9월', '10월'];
-  const MOCK_ROWS = [['국어', 'kor_p', 'kor_g', '백분위'], ['수학', 'math_p', 'math_g', '백분위'], ['영어', 'eng_raw', 'eng_g', '원점수'], ['탐구 1', 't1_p', 't1_g', '백분위'], ['탐구 2', 't2_p', 't2_g', '백분위']];
+  // 탐구1은 통합사회, 탐구2는 통합과학으로 고정. 영어는 등급만(원점수 받지 않음)
+  const MOCK_ROWS = [['국어', 'kor_p', 'kor_g'], ['수학', 'math_p', 'math_g'], ['영어', null, 'eng_g'], ['통합사회', 't1_p', 't1_g'], ['통합과학', 't2_p', 't2_g']];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* ───── 화면 만들기 ───── */
@@ -284,11 +309,43 @@
     list.map(s => `<label><input type="checkbox" name="subj" data-group="${esc(g)}" value="${esc(s)}"> ${esc(s)}</label>`).join('')}</div></div>`).join('');
 
   $('mocks').innerHTML = MONTHS.map((m, i) => `<details class="month"${i === 0 ? ' open' : ''} data-month="${m}"><summary>${m} 모의고사 <em></em></summary>
-    <table class="mk"><thead><tr><th scope="col">과목</th><th scope="col">백분위·원점수</th><th scope="col">등급</th></tr></thead><tbody>${
-      MOCK_ROWS.map(([label, a, b, unit]) => `<tr><td data-lab="${a}">${label}</td>
-        <td><input type="number" inputmode="numeric" min="0" max="100" step="1" data-m="${m}" data-k="${a}" placeholder="${unit}" aria-label="${m} ${label} ${unit}"></td>
+    <table class="mk"><thead><tr><th scope="col">과목</th><th scope="col">백분위</th><th scope="col">등급</th></tr></thead><tbody>${
+      MOCK_ROWS.map(([label, a, b]) => `<tr><td>${label}</td>
+        <td>${a ? `<input type="number" inputmode="numeric" min="0" max="100" step="1" data-m="${m}" data-k="${a}" data-g="${b}" placeholder="0~100" aria-label="${m} ${label} 백분위">` : '<div class="na">등급만</div>'}</td>
         <td><input type="number" inputmode="numeric" min="1" max="9" step="1" data-m="${m}" data-k="${b}" placeholder="1~9" aria-label="${m} ${label} 등급"></td></tr>`).join('')
-    }</tbody></table></details>`).join('');
+    }</tbody></table><p class="mk-warn" aria-live="polite"></p></details>`).join('');
+
+  /* ───── 모의고사: 백분위 → 등급 자동, 안 맞으면 경고(제출은 됨) ───── */
+  const mockInput = (m, k) => document.querySelector(`#mocks input[data-m="${m}"][data-k="${k}"]`);
+  function autoGrade(pIn) {
+    const gIn = mockInput(pIn.dataset.m, pIn.dataset.g);
+    const p = pIn.value;
+    if (gIn.value === '' || gIn.classList.contains('auto')) {
+      if (p !== '' && +p >= 0 && +p <= 100) { gIn.value = GilCard.gradeOf(p); gIn.classList.add('auto'); }
+      else if (gIn.classList.contains('auto')) { gIn.value = ''; gIn.classList.remove('auto'); }
+    }
+  }
+  function mockWarn() {
+    const list = [];
+    document.querySelectorAll('details.month').forEach(dt => {
+      const out = [];
+      dt.querySelectorAll('input[data-g]').forEach(pIn => {
+        const gIn = mockInput(pIn.dataset.m, pIn.dataset.g);
+        const bad = pIn.value !== '' && gIn.value !== '' && !GilCard.gradeFits(pIn.value, gIn.value);
+        pIn.classList.toggle('is-warn', bad); gIn.classList.toggle('is-warn', bad);
+        if (bad) out.push(`${pIn.closest('tr').firstElementChild.textContent} 백분위 ${pIn.value} → 보통 ${GilCard.gradeOf(pIn.value)}등급`);
+      });
+      dt.querySelector('.mk-warn').textContent = out.length ? `⚠ 백분위와 등급이 맞지 않아 보입니다: ${out.join(', ')}. 성적표를 다시 확인하세요(그대로 제출할 수 있습니다).` : '';
+      if (out.length) { dt.open = true; list.push(dt.dataset.month + ' ' + out.join(', ')); }
+    });
+    return list;
+  }
+  $('mocks').addEventListener('input', e => {
+    const t = e.target;
+    if (t.dataset.g) autoGrade(t);
+    else t.classList.remove('auto'); // 등급을 직접 고치면 더는 자동으로 바꾸지 않는다
+    mockWarn();
+  });
 
   /* ───── 신청 기간 ───── */
   const fmt = t => {
@@ -325,14 +382,6 @@
   const attendVal = () => (document.querySelector('input[name=attend]:checked') || {}).value || '';
   function syncAttend() { $('preq').hidden = attendVal() !== 'both'; }
   document.querySelectorAll('input[name=attend]').forEach(r => r.addEventListener('change', syncAttend));
-  // 탐구 과목명을 적으면 모의고사 표의 '탐구 1·2' 이름도 바꾼다
-  function tamLabels() {
-    [['t1name', 't1_p', '탐구 1'], ['t2name', 't2_p', '탐구 2']].forEach(([id, k, def]) => {
-      const v = $(id).value.trim() || def;
-      document.querySelectorAll(`td[data-lab="${k}"]`).forEach(td => { td.textContent = v; });
-    });
-  }
-  ['t1name', 't2name'].forEach(id => $(id).addEventListener('input', tamLabels));
   function monthBadge() {
     document.querySelectorAll('details.month').forEach(dt => {
       const n = [...dt.querySelectorAll('input')].filter(i => i.value !== '').length;
@@ -341,7 +390,6 @@
   }
 
   /* ───── 모으기 ───── */
-  const TEXT_IDS = ['sid', 'name', 'sphone', 'pphone', 'job', 'special', 'gpaMain', 'gpaAll', 't1name', 't2name', 'strong', 'weak', 'question', 'u0', 'm0', 't0', 'u1', 'm1', 't1', 'u2', 'm2', 't2'];
   function collect() {
     const subjects = {};
     document.querySelectorAll('input[name=subj]:checked').forEach(c => { (subjects[c.dataset.group] = subjects[c.dataset.group] || []).push(c.value); });
@@ -352,7 +400,7 @@
       sid: v('sid'), name: v('name'), sphone: v('sphone'), pphone: v('pphone'), attend: attendVal(),
       job: v('job'), special: v('special'),
       univ: [0, 1, 2].map(i => ({ u: v('u' + i), m: v('m' + i), t: v('t' + i) })),
-      gpaMain: v('gpaMain'), gpaAll: v('gpaAll'), t1name: v('t1name'), t2name: v('t2name'),
+      gpaMain: v('gpaMain'), gpaAll: v('gpaAll'),
       subjects, mock, strong: v('strong'), weak: v('weak'), question: v('question'),
       agree: $('agree').checked,
     };
@@ -374,10 +422,10 @@
     let s; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
     if (!s || !s.d) return;
     const d = s.d;
-    ['sid', 'name', 'sphone', 'pphone', 'job', 'special', 'gpaMain', 'gpaAll', 't1name', 't2name', 'strong', 'weak', 'question'].forEach(id => { if (d[id] !== undefined) $(id).value = d[id]; });
+    ['sid', 'name', 'sphone', 'pphone', 'job', 'special', 'gpaMain', 'gpaAll', 'strong', 'weak', 'question'].forEach(id => { if (d[id] !== undefined) $(id).value = d[id]; });
     (d.univ || []).forEach((u, i) => { if (i < 3) { $('u' + i).value = u.u || ''; $('m' + i).value = u.m || ''; $('t' + i).value = u.t || ''; } });
     document.querySelectorAll('input[name=subj]').forEach(c => { c.checked = ((d.subjects || {})[c.dataset.group] || []).includes(c.value); });
-    document.querySelectorAll('#mocks input').forEach(i => { i.value = ((d.mock || {})[i.dataset.m] || {})[i.dataset.k] || ''; });
+    document.querySelectorAll('#mocks input').forEach(i => { i.value = ((d.mock || {})[i.dataset.m] || {})[i.dataset.k] || ''; i.classList.remove('auto'); });
     const r = document.querySelector(`input[name=attend][value="${d.attend}"]`); if (r) r.checked = true;
     document.querySelectorAll('.count').forEach(c => $(c.dataset.for).dispatchEvent(new Event('input')));
     $('draftinfo').textContent = `이전에 쓰던 내용을 불러왔습니다 (${new Date(s.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} 저장).`;
@@ -385,7 +433,7 @@
   $('clear').addEventListener('click', () => {
     if (!confirm('이 기기에 저장된 작성 내용을 지우고 빈 신청서로 돌아갈까요? (이미 제출한 신청서는 지워지지 않습니다)')) return;
     try { localStorage.removeItem(KEY); } catch (e) {}
-    $('form').reset(); syncAttend(); monthBadge();
+    $('form').reset(); syncAttend(); monthBadge(); document.querySelectorAll('#mocks input').forEach(i => i.classList.remove('auto')); mockWarn();
     document.querySelectorAll('.count').forEach(c => $(c.dataset.for).dispatchEvent(new Event('input')));
     $('draftinfo').textContent = '이 기기에 저장된 내용을 지웠습니다.';
   });
@@ -400,7 +448,7 @@
     pphone: ['pphone', '학부모 연락처를 010-0000-0000 꼴로 적어 주세요. 학부모님과 함께 상담하면 꼭 적어야 합니다.'],
     attend: [null, '상담 참여(학생만 / 학생+학부모)를 골라 주세요.'],
     gpa: [null, '내신 등급은 5등급제로 1.00 ~ 5.00 사이 숫자만 적어 주세요.'],
-    mock: [null, '모의고사 백분위·원점수는 0~100, 등급은 1~9 사이 정수로 적어 주세요.'],
+    mock: [null, '모의고사 백분위는 0~100, 등급은 1~9 사이 정수로 적어 주세요.'],
     question: ['question', '질문하고 싶은 내용을 10자 이상 구체적으로 적어 주세요.'],
     agree: ['agree', '자료 제공에 동의해야 신청할 수 있습니다.'],
     roster: ['sid', '학번과 이름이 학생 명단과 맞지 않습니다. 오타를 확인하고, 그래도 안 되면 진로진학부(031-950-0107)로 문의하세요.'],
@@ -436,12 +484,28 @@
   }
 
   let busy = false;
-  $('form').addEventListener('submit', async e => {
+  // 제출 전에 상담 선생님이 받을 카드 모양을 보여 준다
+  $('form').addEventListener('submit', e => {
     e.preventDefault();
     if (busy) return;
     const d = collect();
     const bad = check(d);
     if (bad) return fail(bad);
+    $('msg').className = 'msg'; $('msg').textContent = '';
+    const warns = mockWarn();
+    $('pv-warn').hidden = !warns.length;
+    $('pv-warn').textContent = warns.length ? `⚠ 모의고사 백분위와 등급이 맞지 않아 보이는 칸이 있습니다(${warns.join(' / ')}). 성적표와 같다면 그대로 제출해도 됩니다.` : '';
+    $('pv-card').innerHTML = GilCard.wrap(GilCard.render(d));
+    $('preview').showModal();
+    GilCard.fit($('pv-card'));
+    $('preview').scrollTop = 0;
+  });
+  $('pv-no').addEventListener('click', () => $('preview').close());
+  addEventListener('resize', () => { if ($('preview').open) GilCard.fit($('pv-card')); });
+  $('pv-yes').addEventListener('click', async () => {
+    $('preview').close();
+    if (busy) return;
+    const d = collect();
     if (!END) return fail('notyet');
     busy = true; $('submit').disabled = true; $('submit').textContent = '제출하는 중…';
     $('msg').className = 'msg'; $('msg').textContent = '';
@@ -487,7 +551,7 @@
     } catch (err) { m.className = 'msg is-bad'; m.textContent = ERR.net[1]; }
   });
 
-  restore(); syncAttend(); monthBadge(); tamLabels(); load();
+  restore(); syncAttend(); monthBadge(); mockWarn(); load();
 })();
 </script>
 </body>
