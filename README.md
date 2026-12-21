@@ -22,6 +22,7 @@ GitHub Pages로 배포하는 진로진학부 첫 화면(픽셀 학교)과 공통
 | 진로진학 상담 예약 | `reserve` | 2층 진로카페 대화창 버튼 |
 | 봉일천고 골든벨 퀴즈 | `quiz` | 1층 체육관 대화창 버튼 |
 | 진로체험활동 신청 | 이 저장소 `career-day/` | 연결 없음 (행사 신청서라 선생님이 주소를 따로 나눠 줌) |
+| 진로진학 길찾기 상담 신청 | 이 저장소 `gilchatgi/` | 연결 없음 (SMS 링크로 나눠 줌) |
 | 생태탐구반 보고서, 기후 진로 특강 과제 | `eco-report`, `climate` | 연결 없음 (동아리·특강 과제라 선생님이 주소를 따로 나눠 줌) |
 
 - 2층 교실 여섯 칸은 `index.html`의 교실 바로가기 목록(`a.card`) 순서 그대로다. 교실은 여섯 칸이 꽉 차 있으므로, 사이트를 더할 때는 교실을 늘리지 않고 어울리는 방의 대화창 버튼으로 단다. 버튼은 `assets/school/school.js`의 방 자료에 `link: { url, label }`(두 번째 버튼은 `link2`)로 적는다.
@@ -46,6 +47,7 @@ GitHub Pages로 배포하는 진로진학부 첫 화면(픽셀 학교)과 공통
 | `assets/fonts/pretendard/` | Pretendard 글꼴(SIL OFL). `site.css`가 불러온다 |
 | `jinhak/` | 대입·진로 추천 자료: `index.html`(화면), `resources.json`(자료 목록), `thumbs/`(미리보기 그림) |
 | `career-day/` | 진로체험활동 신청: `index.html`(신청 화면), `apps-script.gs`(구글 시트 연동), `README.md`(설정법) |
+| `gilchatgi/` | 진로진학 길찾기 상담 신청: `index.html`(신청서), `apps-script.gs`(구글 시트 연동), `README.md`(설정법) |
 | `assets/school/` | 첫 화면 픽셀 학교의 그림·움직임·효과음(`school.js`), 화면 틀(`school.css`), 갈무리 글꼴 일부(`fonts/`). 교실 주소·이름·설명·색은 `index.html`의 교실 바로가기 목록 하나만 고치면 된다 |
 | `school/` | 예전 픽셀 학교 주소. 첫 화면으로 보낸다 |
 | `scripts/` | 추천 자료 검사, 주간 상태 점검(사이트·링크), 미리보기 그림 만들기 |
