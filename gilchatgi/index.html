@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027.01.06.(수) 진로진학 길찾기 상담 신청</title>
-<meta name="description" content="봉일천고등학교 진로진학 길찾기 상담(2027.01.06.(수) 18:00~21:00) 신청서. 1·2학년 희망자.">
+<meta name="description" content="봉일천고등학교 진로진학 길찾기 상담(2027.01.06.(수) 17:00~20:25) 신청서. 1·2학년 희망자.">
 <meta name="robots" content="noindex">
 <!-- 개인정보(연락처·성적)를 받는 신청서라 검색에 내보내지 않는다. 신청은 구글 Apps Script 한 곳으로만 보낸다 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'; object-src 'none'">
@@ -51,7 +51,7 @@
   }
   textarea { min-height: 92px; resize: vertical; line-height: 1.55; }
   input:focus, textarea:focus, select:focus { outline: 2px solid var(--bon-accent); border-color: transparent; }
-  input.is-err, textarea.is-err { outline: 2px solid var(--bad); }
+  input.is-err, textarea.is-err, select.is-err { outline: 2px solid var(--bad); }
   .hint { display: block; margin-top: 4px; font-size: .8rem; color: var(--bon-muted); font-weight: 400; }
   .count { float: right; font-weight: 400; font-size: .8rem; color: var(--bon-muted); }
 
@@ -147,6 +147,18 @@
   .sm-mock thead th { color: var(--bon-muted); font-weight: 600; }
   .sm-mock tbody th { color: var(--bon-text); }
   .sm-mock td.w { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); font-weight: 700; }
+  .slotline { display: block; font-size: .82rem; color: var(--bon-muted); margin-top: 2px; }
+  .slotline span { white-space: nowrap; }
+  .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+  .slots label { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 12px; border: 1px solid var(--bon-line); border-radius: 12px; cursor: pointer; background: var(--bon-bg); font-size: .93rem; }
+  .slots label span { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--bon-text); }
+  .slots label small { color: var(--bon-muted); font-size: .8rem; padding-left: 22px; }
+  .slots label:has(input:checked) { border-color: var(--bon-accent); background: color-mix(in srgb, var(--bon-accent) 12%, var(--bon-card)); }
+  .slots input { accent-color: var(--bon-accent); margin: 0; width: 16px; height: 16px; }
+  .slots.is-err { outline: 2px solid #dc2626; outline-offset: 4px; border-radius: 12px; }
+  .firstpick { margin-top: 12px; }
+  .firstpick select { max-width: 320px; }
+  @media (max-width: 520px) { .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .card { background: var(--bon-card); border: 1px solid var(--bon-line); border-radius: var(--bon-radius); box-shadow: var(--bon-shadow); padding: 18px 20px; }
 </style>
 </head>
@@ -162,7 +174,7 @@
 
   <div class="info">
     <dl>
-      <dt>행사일시</dt><dd>2027.01.06.(수) 18:00~21:00 (상담시간 30분)</dd>
+      <dt>행사일시</dt><dd>2027.01.06.(수) 17:00~20:25 (6타임, 타임당 30분) <span class="slotline"><span>1타임 17:00</span> · <span>2타임 17:35</span> · <span>3타임 18:10</span> · <span>4타임 18:45</span> · <span>5타임 19:20</span> · <span>6타임 19:55</span></span></dd>
       <dt>장소</dt><dd>본교 1, 2학년 교실 및 특별실</dd>
       <dt>대상</dt><dd>본교 1, 2학년 학생 중 희망자</dd>
       <dt>신청일시</dt><dd>2026.12.28.(월) 17:00 ~</dd>
@@ -171,8 +183,9 @@
     </dl>
     <ol>
       <li>원활한 상담을 위해 학생들이 작성한 상담신청서 및 성적자료, 학교생활기록부 등이 상담교사에게 일시적으로 제공될 수 있습니다. <b>모든 상담 자료는 상담 후 파기됩니다.</b></li>
-      <li>제공 가능한 상담인원보다 신청이 많은 경우 <b>신청서를 성실히 작성한 학생, 2학년 학생</b> 등을 우선 선발합니다.</li>
+      <li>제공 가능한 상담인원보다 신청이 많은 경우 <b>① 신청서를 성실히 작성한 학생 ② 학부모 동행 학생 ③ 1학기 길찾기 상담에 신청했으나 선발되지 않은 학생 ④ 2학년 학생</b> 순으로 우선 선발합니다. 1학기에 상담한 선생님과는 다시 배정하지 않습니다.</li>
       <li><b>상담이 확정된 학생에게는 별도로 문자메시지(SMS)로 통보</b>합니다(상담 시각·장소 안내). 학생 연락처를 정확히 적어 주세요.</li>
+      <li>선발된 뒤 <b>연락 없이 불참하면 다음 길찾기 상담 신청이 제한</b>됩니다. 사정이 생기면 미리 진로진학부로 알려 주세요.</li>
       <li>학부모님이 상담에 참여하실 수 있습니다. (<b>학생만 ○ / 학생+학부모 ○ / 학부모만 ✕</b>) 다만 인원 조율과 예산 규정 등의 이유로 상담시간이 비교적 짧다(30분)는 점 양해 부탁드립니다.</li>
     </ol>
   </div>
@@ -205,6 +218,14 @@
           <label><input type="radio" name="attend" value="both"> 학생 + 학부모</label>
           <label class="is-off" title="학부모님만 참여하는 상담은 받지 않습니다"><input type="radio" disabled> 학부모만 (불가)</label>
         </div>
+      </div>
+      <div style="margin-top:16px">
+        <span class="f" id="slots-h" style="font-weight:600;color:var(--bon-text);font-size:.93rem">상담 가능한 타임 (모두 고르기)<span class="req">*</span></span>
+        <div class="slots" id="slots" role="group" aria-labelledby="slots-h"></div>
+        <span class="hint">가능한 타임을 많이 고를수록 배정되기 쉽습니다. 1·2타임(17:00~18:05)은 상담 선생님 수가 적습니다.</span>
+        <label class="f firstpick">가장 원하는 타임 (1순위)<span class="req">*</span>
+          <select id="first"><option value="">위에서 타임을 먼저 고르세요</option></select>
+        </label>
       </div>
     </fieldset>
 
@@ -330,6 +351,8 @@
   const MONTHS = ['3월', '6월', '9월', '10월'];
   // 탐구1은 통합사회, 탐구2는 통합과학으로 고정. 영어는 등급만(원점수 받지 않음)
   const MOCK_ROWS = [['국어', 'kor_p', 'kor_g'], ['수학', 'math_p', 'math_g'], ['영어', null, 'eng_g'], ['통합사회', 't1_p', 't1_g'], ['통합과학', 't2_p', 't2_g']];
+  const SLOTS = [[1, '17:00', '17:30'], [2, '17:35', '18:05'], [3, '18:10', '18:40'], [4, '18:45', '19:15'], [5, '19:20', '19:50'], [6, '19:55', '20:25']];
+  const slotText = n => `${n}타임 (${SLOTS[n - 1][1]}~${SLOTS[n - 1][2]})`;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   /* ───── 화면 만들기 ───── */
@@ -337,6 +360,19 @@
     <input type="text" id="u${i}" maxlength="40" placeholder="대학명" aria-label="희망 ${i + 1} 대학명">
     <input type="text" id="m${i}" maxlength="40" placeholder="학과명" aria-label="희망 ${i + 1} 학과명">
     <input type="text" id="t${i}" maxlength="40" placeholder="전형명 (예: 학생부종합)" aria-label="희망 ${i + 1} 전형명"></div>`).join('');
+
+  $('slots').innerHTML = SLOTS.map(([n, a, b]) => `<label><span><input type="checkbox" name="slot" value="${n}"> ${n}타임</span><small>${a}~${b}</small></label>`).join('');
+  const slotVals = () => [...document.querySelectorAll('input[name=slot]:checked')].map(c => +c.value);
+  // 1순위 고르기: 고른 타임만 보여 준다(하나만 고르면 그 타임이 1순위)
+  function syncFirst(want) {
+    const sel = $('first'), list = slotVals();
+    const keep = want !== undefined ? +want : +sel.value;
+    sel.innerHTML = list.length ? (list.length > 1 ? '<option value="">고른 타임 중 하나</option>' : '') + list.map(n => `<option value="${n}">${slotText(n)}</option>`).join('')
+      : '<option value="">위에서 타임을 먼저 고르세요</option>';
+    if (list.includes(keep)) sel.value = String(keep);
+    $('slots').classList.remove('is-err');
+  }
+  $('slots').addEventListener('change', () => syncFirst());
 
   $('subjects').innerHTML = Object.entries(SUBJECTS).map(([g, list]) => `<div class="subj"><span>${esc(g)}</span><div class="pick">${
     list.map(s => `<label><input type="checkbox" name="subj" data-group="${esc(g)}" value="${esc(s)}"> ${esc(s)}</label>`).join('')}</div></div>`).join('');
@@ -431,6 +467,7 @@
     const v = id => $(id).value.trim();
     return {
       sid: v('sid'), name: v('name'), sphone: v('sphone'), pphone: v('pphone'), attend: attendVal(),
+      slots: slotVals(), first: $('first').value ? +$('first').value : '',
       job: v('job'), special: v('special'),
       univ: [0, 1, 2].map(i => ({ u: v('u' + i), m: v('m' + i), t: v('t' + i) })),
       gpaMain: v('gpaMain'), gpaAll: v('gpaAll'),
@@ -460,13 +497,15 @@
     document.querySelectorAll('input[name=subj]').forEach(c => { c.checked = ((d.subjects || {})[c.dataset.group] || []).includes(c.value); });
     document.querySelectorAll('#mocks input').forEach(i => { i.value = ((d.mock || {})[i.dataset.m] || {})[i.dataset.k] || ''; i.classList.remove('auto'); });
     const r = document.querySelector(`input[name=attend][value="${d.attend}"]`); if (r) r.checked = true;
+    document.querySelectorAll('input[name=slot]').forEach(c => { c.checked = (d.slots || []).includes(+c.value); });
+    syncFirst(d.first);
     document.querySelectorAll('.count').forEach(c => $(c.dataset.for).dispatchEvent(new Event('input')));
     $('draftinfo').textContent = `이전에 쓰던 내용을 불러왔습니다 (${new Date(s.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} 저장).`;
   }
   $('clear').addEventListener('click', () => {
     if (!confirm('이 기기에 저장된 작성 내용을 지우고 빈 신청서로 돌아갈까요? (이미 제출한 신청서는 지워지지 않습니다)')) return;
     try { localStorage.removeItem(KEY); } catch (e) {}
-    $('form').reset(); syncAttend(); monthBadge(); document.querySelectorAll('#mocks input').forEach(i => i.classList.remove('auto')); mockWarn();
+    $('form').reset(); syncAttend(); syncFirst(); monthBadge(); document.querySelectorAll('#mocks input').forEach(i => i.classList.remove('auto')); mockWarn();
     document.querySelectorAll('.count').forEach(c => $(c.dataset.for).dispatchEvent(new Event('input')));
     $('draftinfo').textContent = '이 기기에 저장된 내용을 지웠습니다.';
   });
@@ -480,6 +519,9 @@
     sphone: ['sphone', '학생 연락처를 010-0000-0000 꼴로 적어 주세요.'],
     pphone: ['pphone', '학부모 연락처를 010-0000-0000 꼴로 적어 주세요. 학부모님과 함께 상담하면 꼭 적어야 합니다.'],
     attend: [null, '상담 참여(학생만 / 학생+학부모)를 골라 주세요.'],
+    slots: ['slots', '상담 가능한 타임을 하나 이상 골라 주세요.'],
+    first: ['first', '가장 원하는 타임(1순위)을 골라 주세요.'],
+    blocked: ['sid', '이 학번은 이번 상담을 신청할 수 없습니다. 자세한 내용은 진로진학부(031-950-0107)로 문의하세요.'],
     gpa: [null, '내신 등급은 5등급제로 1.00 ~ 5.00 사이 숫자만 적어 주세요.'],
     mock: [null, '모의고사 백분위는 0~100, 등급은 1~9 사이 정수로 적어 주세요.'],
     question: ['question', '질문하고 싶은 내용을 10자 이상 구체적으로 적어 주세요.'],
@@ -497,7 +539,11 @@
     const [field, text] = ERR[code] || ERR.error;
     $('msg').className = 'msg is-bad'; $('msg').textContent = text;
     document.querySelectorAll('.is-err').forEach(e => e.classList.remove('is-err'));
-    if (field && $(field)) { $(field).classList.add('is-err'); $(field).focus(); $(field).scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    if (field && $(field)) {
+      $(field).classList.add('is-err');
+      const f = field === 'slots' ? $('slots').querySelector('input') : $(field);
+      f.focus(); $(field).scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
   }
   function check(d) {
     if (!/^[12]\d{4}$/.test(d.sid) || +d.sid.slice(1, 3) < 1 || +d.sid.slice(3) < 1) return 'sid';
@@ -505,6 +551,8 @@
     if (!phoneOk(d.sphone)) return 'sphone';
     if (!d.attend) return 'attend';
     if ((d.attend === 'both' || d.pphone) && !phoneOk(d.pphone)) return 'pphone';
+    if (!d.slots.length) return 'slots';
+    if (!d.slots.includes(d.first)) return 'first';
     for (const x of [d.gpaMain, d.gpaAll]) if (x !== '' && !(+x >= 1 && +x <= 5)) return 'gpa';
     for (const m of Object.values(d.mock)) for (const [k, x] of Object.entries(m)) {
       if (x === '') continue;
@@ -540,7 +588,8 @@
         ${miss.length ? `<div class="sm-miss">${miss.map(n => `<span>${esc(n)} 미작성</span>`).join('')}</div>` : ''}</div>
       ${sec(1, '① 기본 정보', `<dl><dt>학번·이름</dt><dd>${esc(d.sid)} ${esc(d.name)} <small>(${esc(d.sid[0])}학년)</small></dd>
         <dt>학생 연락처</dt><dd>${esc(d.sphone)}</dd><dt>학부모 연락처</dt><dd>${show(d.pphone)}</dd>
-        <dt>상담 참여</dt><dd>${d.attend === 'both' ? '학생 + 학부모' : '학생만'}</dd></dl>`)}
+        <dt>상담 참여</dt><dd>${d.attend === 'both' ? '학생 + 학부모' : '학생만'}</dd>
+        <dt>가능한 타임</dt><dd>${d.slots.map(n => `${n}타임`).join(', ')} <small>(1순위 ${esc(slotText(d.first))})</small></dd></dl>`)}
       ${sec(2, '② 진로 희망', `<dl><dt>희망 직업·계열</dt><dd>${show(d.job)}</dd><dt>특별전형</dt><dd>${show(d.special)}</dd>
         <dt>희망 대학</dt><dd>${univ.length ? univ.map((u, i) => `${i + 1}. ${[u.u, u.m, u.t].map(x => x ? esc(x) : '-').join(' · ')}`).join('\n') : show('')}</dd></dl>`)}
       ${sec(3, '③ 성적', `<dl><dt>내신 (5등급제)</dt><dd>주요교과 ${show(d.gpaMain)} · 전교과 ${show(d.gpaAll)}</dd></dl>
@@ -601,9 +650,9 @@
       $('form').hidden = true;
       $('donesec').hidden = false;
       $('done').innerHTML = `<h2>✅ 신청서가 ${r.updated ? '수정되었습니다' : '제출되었습니다'}</h2>
-        <p><b>${esc(d.sid)} ${esc(d.name)}</b> · ${d.attend === 'both' ? '학생 + 학부모' : '학생만'} 참여</p>
+        <p><b>${esc(d.sid)} ${esc(d.name)}</b> · ${d.attend === 'both' ? '학생 + 학부모' : '학생만'} 참여 · 1순위 ${esc(slotText(d.first))}</p>
         <p>${r.updated ? '수정' : '제출'} 시각 ${esc(r.at)}</p>
-        <p class="hint"><b>상담이 확정되면 적어 주신 학생 연락처로 별도 문자메시지(SMS)를 보냅니다.</b> 신청이 많으면 성실히 작성한 학생, 2학년 학생 등을 우선 선발합니다.<br>
+        <p class="hint"><b>상담이 확정되면 적어 주신 학생 연락처로 별도 문자메시지(SMS)를 보냅니다.</b> 신청이 많으면 성실히 작성한 학생, 학부모 동행 학생, 1학기에 선발되지 않은 학생, 2학년 학생 순으로 우선 선발합니다.<br>
         신청 기간 안에는 같은 학번·학생 연락처로 다시 내면 새 내용으로 고쳐집니다.</p>
         <button type="button" class="btn ghost" id="again" style="max-width:260px;margin:14px auto 0">신청서 고치기</button>`;
       $('again').addEventListener('click', () => { $('form').hidden = false; $('donesec').hidden = true; $('form').scrollIntoView({ behavior: 'smooth' }); });
@@ -636,7 +685,7 @@
     } catch (err) { m.className = 'msg is-bad'; m.textContent = ERR.net[1]; }
   });
 
-  restore(); syncAttend(); monthBadge(); mockWarn(); load();
+  restore(); syncAttend(); if (!$('first').value) syncFirst(); monthBadge(); mockWarn(); load();
 })();
 </script>
 </body>
