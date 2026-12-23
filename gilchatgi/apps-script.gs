@@ -24,7 +24,9 @@
  * - [신청불가] 탭에 적힌 학번은 신청을 받지 않는다(예: 지난 행사 무단 불참).
  *
  * 자동 배정(시트 메뉴 [길찾기 상담 › 자동 배정 만들기])
- * - [교사] 탭: 상담 교사마다 시작 시각(17:00 이면 1~6타임, 18:10 이면 3~6타임)과 상담 장소.
+ * - [교사명단] 탭: 첫 줄의 칸 이름으로 읽는다(순서 상관없음). 강사명(또는 상담 교사)·학교명·시작시간·상담 장소,
+ *   전문 계열(선택)·참여(N이면 빼기). 시작 17:00 이면 1~6타임, 18:00/18:10 이면 3~6타임.
+ *   시작시간이 비어 있으면 아직 확정되지 않은 강사로 보고 배정에서 뺀다.
  * - [1학기] 탭: 1학기 신청 학생의 학번·결과(선발/미선발)·1학기 상담 교사.
  * - 우선순위: ① 성실 작성(상·중·하) ② 학부모 동행 ③ 1학기 미선발 ④ 2학년
  *            → 같으면 1학기 상담을 안 받은 학생 → 성실 점수 → 먼저 낸 학생.
@@ -34,7 +36,7 @@
  *   (코드를 붙여 넣은 뒤 setup 을 한 번 더 실행하면 새 탭과 새 칸이 생긴다. 이미 있는 자료는 그대로 둔다.)
  */
 
-const SHEET = { CONFIG: '설정', ROSTER: '학생명단', APPLY: '신청', BLOCK: '신청불가', PREV: '1학기', TEACHER: '교사', ASSIGN: '배정', GRID: '배정표' };
+const SHEET = { CONFIG: '설정', ROSTER: '학생명단', APPLY: '신청', BLOCK: '신청불가', PREV: '1학기', TEACHER: '교사명단', ASSIGN: '배정', GRID: '배정표' };
 // 상담 타임(30분, 5분 쉬고 다음 타임)
 const SLOTS = [[1, '17:00', '17:30'], [2, '17:35', '18:05'], [3, '18:10', '18:40'], [4, '18:45', '19:15'], [5, '19:20', '19:50'], [6, '19:55', '20:25']];
 const slotLabel_ = n => `${n}타임 ${SLOTS[n - 1][1]}~${SLOTS[n - 1][2]}`;
@@ -136,9 +138,16 @@ function setup() {
   }
   const te = sheet_(SHEET.TEACHER);
   if (te.getLastRow() === 0) {
-    te.getRange('A1:F1').setValues([['상담 교사', '학교', '시작 시각(17:00 또는 18:10)', '상담 장소', '전문 계열(선택, 쉼표로)', '참여(N이면 빼기)']]).setFontWeight('bold');
+    te.getRange('A1:F1').setValues([['강사명', '학교명', '시작시간', '상담 장소', '전문 계열(선택, 쉼표로)', '참여(N이면 빼기)']]).setFontWeight('bold');
     te.getRange('C:C').setNumberFormat('@');
     te.setFrozenRows(1);
+  } else {
+    // 이미 있는 교사명단에 "상담 장소" 칸이 없으면 첫 줄의 빈 칸에 이름만 붙여 준다(있는 자료는 그대로)
+    const head = te.getRange(1, 1, 1, Math.max(te.getLastColumn(), 1)).getValues()[0].map(String);
+    if (!head.some(h => /장소|교실/.test(h))) {
+      const empty = head.findIndex((h, i) => i > 0 && !h.trim());
+      te.getRange(1, (empty >= 0 ? empty : head.length) + 1).setValue('상담 장소').setFontWeight('bold');
+    }
   }
 
   const roster = sheet_(SHEET.ROSTER);
@@ -317,12 +326,16 @@ function makeAssign() {
   if (!lock.tryLock(20000)) return ui.alert('다른 작업이 진행 중입니다. 잠시 뒤 다시 해 주세요.');
   try {
     const cfg = config_();
-    const teachers = readTeachers_();
-    if (!teachers.length) return ui.alert('[교사] 탭에 상담 교사(이름·시작 시각·장소)를 먼저 적어 주세요.');
+    const tr = readTeachers_();
+    const teachers = tr.list;
+    if (!teachers.length) return ui.alert('[교사명단] 탭에 시작시간이 적힌 강사가 없습니다. 강사명·시작시간(17:00/18:00)을 먼저 적어 주세요.');
     const res = plan_(readApps_(), teachers, readPrev_(), cfg);
     writeAssign_(res);
+    const noRoom = teachers.filter(t => !t.room).length;
     ui.alert(`신청 ${res.list.length}명 중 배정 ${res.placed}명, 대기 ${res.waiting}명, 제외 ${res.excluded}명입니다.\n` +
-      `자리 ${res.capacity}개(교사 ${teachers.length}명).\n\n[배정]·[배정표] 탭을 확인하고, 필요하면 [배정] 탭의 타임·상담 교사를 고친 뒤\n` +
+      `자리 ${res.capacity}개(배정한 강사 ${teachers.length}명: 17시 시작 ${teachers.filter(t => t.slots.includes(1)).length}명).\n` +
+      (tr.skipped.length ? `배정에서 뺀 강사 ${tr.skipped.length}명: ${tr.skipped.map(x => x[0] + '(' + x[1] + ')').join(', ')}\n` : '') +
+      (noRoom ? `상담 장소가 빈 강사 ${noRoom}명: [교사명단] "상담 장소" 칸을 채우면 다음 배정부터 들어갑니다.\n` : '') + `\n[배정]·[배정표] 탭을 확인하고, 필요하면 [배정] 탭의 타임·상담 교사를 고친 뒤\n` +
       `메뉴의 "배정 결과를 신청 탭에 반영"을 누르세요.`);
   } finally { lock.releaseLock(); }
 }
@@ -420,22 +433,40 @@ function readApps_() {
   }));
 }
 
+// [교사명단] 탭을 첫 줄 칸 이름으로 읽는다. { list: 배정할 교사, skipped: [이름, 까닭] }
 function readTeachers_() {
   const te = sheet_(SHEET.TEACHER);
-  if (te.getLastRow() < 2) return [];
-  return te.getRange(2, 1, te.getLastRow() - 1, 6).getValues()
-    .filter(r => String(r[0]).trim() && String(r[5]).trim().toUpperCase() !== 'N')
-    .map(r => {
-      const startAt = r[2] instanceof Date ? Utilities.formatDate(r[2], SpreadsheetApp.getActive().getSpreadsheetTimeZone(), 'HH:mm') : String(r[2] || '').trim();
-      const m = startAt.match(/(\d{1,2})\s*[:시]\s*(\d{0,2})/);
-      const from = m ? Number(m[1]) * 60 + Number(m[2] || 0) : 17 * 60; // 비우면 17:00
-      const toMin = hm => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
-      return {
-        name: String(r[0]).trim(), school: String(r[1] || '').trim(), start: startAt || '17:00', room: String(r[3] || '').trim(),
-        fields: String(r[4] || '').split(/[,·/]/).map(x => x.replace(/\s+/g, '')).filter(Boolean),
-        slots: SLOTS.filter(([, a]) => toMin(a) >= from).map(x => x[0]),
-      };
+  const out = { list: [], skipped: [] };
+  if (te.getLastRow() < 2) return out;
+  const w = Math.max(te.getLastColumn(), 1);
+  const all = te.getRange(1, 1, te.getLastRow(), w).getValues();
+  const head = all[0].map(h => String(h).replace(/\s+/g, ''));
+  const col = re => head.findIndex(h => re.test(h));
+  const c = {
+    name: col(/^(강사명|상담교사|교사명|교사|이름|성명)$/), school: col(/학교/), start: col(/시작/),
+    room: col(/장소|교실/), fields: col(/계열/), join: col(/참여/),
+  };
+  if (c.name < 0) throw new Error('[교사명단] 첫 줄에 "강사명" 칸이 없습니다.');
+  const tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
+  const toMin = hm => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
+  const get = (r, i) => (i < 0 ? '' : r[i]);
+  all.slice(1).forEach(r => {
+    const name = String(get(r, c.name) || '').trim();
+    if (!name) return;
+    if (String(get(r, c.join)).trim().toUpperCase() === 'N') { out.skipped.push([name, '참여 N']); return; }
+    const sv = get(r, c.start);
+    const startAt = sv instanceof Date ? Utilities.formatDate(sv, tz, 'HH:mm') : String(sv || '').trim();
+    const m = startAt.match(/(\d{1,2})\s*[:시]\s*(\d{0,2})/);
+    if (!m) { out.skipped.push([name, '시작시간 없음(미확정)']); return; }
+    const from = Number(m[1]) * 60 + Number(m[2] || 0);
+    const slots = SLOTS.filter(([, a]) => toMin(a) >= from).map(x => x[0]);
+    if (!slots.length) { out.skipped.push([name, `시작시간 ${startAt}에 맞는 타임 없음`]); return; }
+    out.list.push({
+      name, school: String(get(r, c.school) || '').trim(), start: startAt, room: String(get(r, c.room) || '').trim(),
+      fields: String(get(r, c.fields) || '').split(/[,·/]/).map(x => x.replace(/\s+/g, '')).filter(Boolean), slots,
     });
+  });
+  return out;
 }
 
 function readPrev_() {
@@ -496,7 +527,7 @@ function applyAssign() {
   if (as.getLastRow() < 2 || String(as.getRange(1, 2).getValue()) !== '학번') return ui.alert('먼저 "자동 배정 만들기"를 실행하세요.');
   const H = h => ASSIGN_HEAD.indexOf(h);
   const rows = as.getRange(2, 1, as.getLastRow() - 1, ASSIGN_HEAD.length).getValues().filter(r => /^[12]\d{4}$/.test(String(r[H('학번')]).trim()));
-  const teachers = readTeachers_();
+  const teachers = readTeachers_().list;
   const tmap = new Map(teachers.map(t => [t.name.replace(/\s+/g, ''), t]));
   const prev = readPrev_();
   const plan = new Map();
@@ -509,7 +540,7 @@ function applyAssign() {
     const tname = String(r[H('상담 교사')]).trim();
     const t = tmap.get(tname.replace(/\s+/g, ''));
     if (!(slot >= 1 && slot <= SLOTS.length)) warn.push(`${sid}: 타임이 1~6이 아님`);
-    if (!t) warn.push(`${sid}: [교사] 탭에 없는 교사 "${tname}"`);
+    if (!t) warn.push(`${sid}: [교사명단]에 없거나 시작시간이 빈 교사 "${tname}"`);
     else if (!t.slots.includes(slot)) warn.push(`${sid}: ${tname} 선생님은 ${slot}타임에 상담하지 않음(시작 ${t.start})`);
     const k = tname.replace(/\s+/g, '') + ':' + slot;
     if (seen.has(k)) warn.push(`${sid}: ${tname} ${slot}타임이 ${seen.get(k)} 학생과 겹침`); else seen.set(k, sid);
