@@ -184,6 +184,7 @@
     <ol>
       <li>원활한 상담을 위해 학생들이 작성한 상담신청서 및 성적자료, 학교생활기록부 등이 상담교사에게 일시적으로 제공될 수 있습니다. <b>모든 상담 자료는 상담 후 파기됩니다.</b></li>
       <li>제공 가능한 상담인원보다 신청이 많은 경우 <b>① 신청서를 성실히 작성한 학생 ② 학부모 동행 학생 ③ 1학기 길찾기 상담에 신청했으나 선발되지 않은 학생 ④ 2학년 학생</b> 순으로 우선 선발합니다. 1학기에 상담한 선생님과는 다시 배정하지 않습니다.</li>
+      <li>상담 희망 타임은 배정에 참고하지만, <b>신청 인원과 상담 선생님 일정에 따라 희망 타임이 반영되지 않을 수 있습니다.</b> 확정된 상담 시각은 문자메시지로 알려 드립니다.</li>
       <li><b>상담이 확정된 학생에게는 별도로 문자메시지(SMS)로 통보</b>합니다(상담 시각·장소 안내). 학생 연락처를 정확히 적어 주세요.</li>
       <li>선발된 뒤 <b>연락 없이 불참하면 다음 길찾기 상담 신청이 제한</b>됩니다. 사정이 생기면 미리 진로진학부로 알려 주세요.</li>
       <li>학부모님이 상담에 참여하실 수 있습니다. (<b>학생만 ○ / 학생+학부모 ○ / 학부모만 ✕</b>) 다만 인원 조율과 예산 규정 등의 이유로 상담시간이 비교적 짧다(30분)는 점 양해 부탁드립니다.</li>
@@ -222,7 +223,7 @@
       <div style="margin-top:16px">
         <span class="f" id="slots-h" style="font-weight:600;color:var(--bon-text);font-size:.93rem">상담 가능한 타임 (모두 고르기)<span class="req">*</span></span>
         <div class="slots" id="slots" role="group" aria-labelledby="slots-h"></div>
-        <span class="hint">가능한 타임을 많이 고를수록 배정되기 쉽습니다. 1·2타임(17:00~18:05)은 상담 선생님 수가 적습니다.</span>
+        <span class="hint">가능한 타임을 많이 고를수록 배정되기 쉽습니다. <b>신청 인원과 상담 선생님 일정에 따라 희망 타임이 반영되지 않을 수 있습니다.</b></span>
         <label class="f firstpick">가장 원하는 타임 (1순위)<span class="req">*</span>
           <select id="first"><option value="">위에서 타임을 먼저 고르세요</option></select>
         </label>
@@ -589,7 +590,7 @@
       ${sec(1, '① 기본 정보', `<dl><dt>학번·이름</dt><dd>${esc(d.sid)} ${esc(d.name)} <small>(${esc(d.sid[0])}학년)</small></dd>
         <dt>학생 연락처</dt><dd>${esc(d.sphone)}</dd><dt>학부모 연락처</dt><dd>${show(d.pphone)}</dd>
         <dt>상담 참여</dt><dd>${d.attend === 'both' ? '학생 + 학부모' : '학생만'}</dd>
-        <dt>가능한 타임</dt><dd>${d.slots.map(n => `${n}타임`).join(', ')} <small>(1순위 ${esc(slotText(d.first))})</small></dd></dl>`)}
+        <dt>가능한 타임</dt><dd>${d.slots.map(n => `${n}타임`).join(', ')} <small>(1순위 ${esc(slotText(d.first))})</small><br><small>신청 인원과 상담 선생님 일정에 따라 희망 타임이 반영되지 않을 수 있습니다.</small></dd></dl>`)}
       ${sec(2, '② 진로 희망', `<dl><dt>희망 직업·계열</dt><dd>${show(d.job)}</dd><dt>특별전형</dt><dd>${show(d.special)}</dd>
         <dt>희망 대학</dt><dd>${univ.length ? univ.map((u, i) => `${i + 1}. ${[u.u, u.m, u.t].map(x => x ? esc(x) : '-').join(' · ')}`).join('\n') : show('')}</dd></dl>`)}
       ${sec(3, '③ 성적', `<dl><dt>내신 (5등급제)</dt><dd>주요교과 ${show(d.gpaMain)} · 전교과 ${show(d.gpaAll)}</dd></dl>
@@ -652,7 +653,7 @@
       $('done').innerHTML = `<h2>✅ 신청서가 ${r.updated ? '수정되었습니다' : '제출되었습니다'}</h2>
         <p><b>${esc(d.sid)} ${esc(d.name)}</b> · ${d.attend === 'both' ? '학생 + 학부모' : '학생만'} 참여 · 1순위 ${esc(slotText(d.first))}</p>
         <p>${r.updated ? '수정' : '제출'} 시각 ${esc(r.at)}</p>
-        <p class="hint"><b>상담이 확정되면 적어 주신 학생 연락처로 별도 문자메시지(SMS)를 보냅니다.</b> 신청이 많으면 성실히 작성한 학생, 학부모 동행 학생, 1학기에 선발되지 않은 학생, 2학년 학생 순으로 우선 선발합니다.<br>
+        <p class="hint"><b>상담이 확정되면 적어 주신 학생 연락처로 별도 문자메시지(SMS)를 보냅니다.</b> 희망 타임은 신청 인원과 상담 선생님 일정에 따라 반영되지 않을 수 있습니다. 신청이 많으면 성실히 작성한 학생, 학부모 동행 학생, 1학기에 선발되지 않은 학생, 2학년 학생 순으로 우선 선발합니다.<br>
         신청 기간 안에는 같은 학번·학생 연락처로 다시 내면 새 내용으로 고쳐집니다.</p>
         <button type="button" class="btn ghost" id="again" style="max-width:260px;margin:14px auto 0">신청서 고치기</button>`;
       $('again').addEventListener('click', () => { $('form').hidden = false; $('donesec').hidden = true; $('form').scrollIntoView({ behavior: 'smooth' }); });
