@@ -195,7 +195,13 @@ function doPost(e) {
   const sphone = phone_(d.sphone);
   if (!sphone) return json_({ ok: false, code: 'sphone' });
 
-  if (d.action === 'check') return json_(check_(sid, name, sphone));
+  // 같은 학번으로 연락처를 마구 넣어 보는 것을 막는다(10분에 10번 틀리면 잠시 멈춤)
+  if (tooMany_(sid)) return json_({ ok: false, code: 'busy' });
+  if (d.action === 'check') {
+    const res = check_(sid, name, sphone);
+    if (!res.found) miss_(sid);
+    return json_(res);
+  }
   if (d.action !== 'apply') return json_({ ok: false, code: 'bad' });
 
   const lock = LockService.getScriptLock();
@@ -234,7 +240,7 @@ function doPost(e) {
     if (idx >= 0) {
       const r = idx + 2;
       const old = ap.getRange(r, 1, 1, COL['학생 연락처']).getValues()[0];
-      if (String(old[COL['학생 연락처'] - 1]) !== sphone) return json_({ ok: false, code: 'dup' });
+      if (String(old[COL['학생 연락처'] - 1]) !== sphone) { miss_(sid); return json_({ ok: false, code: 'dup' }); }
       row[0] = old[0];        // 처음 제출 시각은 그대로(선착 순서 보존)
       row[1] = now;           // 수정 시각
       ap.getRange(r, 1, 1, row.length).setValues([row]); // 선생님 칸(성실(직접)~비고)은 건드리지 않는다
@@ -689,6 +695,14 @@ function cards_(k) {
     };
   });
   return { ok: true, rows };
+}
+
+function tooMany_(sid) {
+  return Number(CacheService.getScriptCache().get('miss_' + sid) || 0) >= 10;
+}
+function miss_(sid) {
+  const c = CacheService.getScriptCache();
+  c.put('miss_' + sid, String(Number(c.get('miss_' + sid) || 0) + 1), 600);
 }
 
 function fmt_(d) {
