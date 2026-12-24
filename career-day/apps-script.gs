@@ -158,7 +158,7 @@ function doPost(e) {
     const ap = sheet_(SHEET.APPLY);
     const rows = ap.getLastRow() > 1 ? ap.getRange(2, 1, ap.getLastRow() - 1, 6).getValues() : [];
     const mine = rows.find(r => String(r[1]) === sid);
-    if (mine) return json_({ ok: false, code: 'dup', program: String(mine[3]), time: String(mine[4]), room: String(mine[5]) });
+    if (mine) { const t = now_(cfg, mine); return json_({ ok: false, code: 'dup', program: String(mine[3]), time: t.time, room: t.room }); }
 
     const count = rows.filter(r => String(r[3]) === p.name).length;
     if (count >= p.cap) return json_({ ok: false, code: 'full' });
@@ -204,7 +204,15 @@ function check_(sid, name) {
   const rows = ap.getLastRow() > 1 ? ap.getRange(2, 1, ap.getLastRow() - 1, 6).getValues() : [];
   const r = rows.find(x => String(x[1]) === sid && String(x[2]).replace(/\s+/g, '') === name);
   if (!r) return { ok: true, found: false };
-  return { ok: true, found: true, program: String(r[3]), time: String(r[4]), room: String(r[5]), date: config_().date };
+  const cfg = config_();
+  const t = now_(cfg, r);
+  return { ok: true, found: true, program: String(r[3]), time: t.time, room: t.room, date: cfg.date };
+}
+
+// 신청한 뒤 [설정]에서 시간·장소를 바꿨어도 학생에게는 지금 값을 보여 준다(프로그램 이름으로 찾고, 없으면 신청 때 값)
+function now_(cfg, row) {
+  const p = cfg.programs.find(x => x.name === String(row[3]));
+  return { time: p ? p.time : String(row[4]), room: p ? p.room : String(row[5]) };
 }
 
 function config_() {
