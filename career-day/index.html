@@ -29,6 +29,7 @@
   .tt th, .tt td { padding: 10px 12px; border-bottom: 1px solid var(--bon-line); text-align: left; }
   .tt th { background: var(--bon-soft); color: var(--bon-text); font-size: .85rem; }
   .tt tr:last-child td { border-bottom: 0; }
+  .tt td small { display: block; color: var(--bon-muted); font-size: .8rem; margin-top: 2px; }
 
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   legend { padding: 0; font-weight: 700; color: var(--bon-text); font-size: 1.1rem; margin-bottom: 12px; }
@@ -135,7 +136,7 @@
   <p class="state" id="state" aria-live="polite">신청 기간: 2026.12.21.(월) 17:30 ~ (선착순)</p>
 
   <section aria-labelledby="tt-h">
-    <div class="bon-sec"><h2 id="tt-h">시간표</h2><p>정해진 시간에 해당 교실로 가세요.</p></div>
+    <div class="bon-sec"><h2 id="tt-h">시간표</h2><p>정해진 시간에 해당 교실로 가세요. 40분씩 2번 수업하고 중간에 10분 쉽니다.</p></div>
     <table class="tt">
       <thead><tr><th scope="col">시간</th><th scope="col">장소</th><th scope="col">프로그램</th></tr></thead>
       <tbody id="tt"></tbody>
@@ -230,11 +231,11 @@
 
   // 서버(Apps Script)가 아직 없을 때 화면에 보여 줄 기본값. 실제 값은 시트 [설정] 탭에서 온다
   let programs = [
-    { id: 'crew', name: '항공승무원', time: '1·2교시', room: '화학실', dog: false },
-    { id: 'dog', name: '반려견 지도사', time: '1·2교시', room: '지구과학실', dog: true },
-    { id: 'fashion', name: '패션디자이너', time: '1·2교시', room: '물리실', dog: false },
-    { id: 'color', name: '퍼스널컬러', time: '3·4교시', room: '화학실', dog: false },
-    { id: 'bake', name: '베이킹&바리스타', time: '5·6교시', room: '기술가사실', dog: false },
+    { id: 'crew', name: '항공승무원', time: '1·2교시 (09:05~10:35)', room: '화학실', dog: false },
+    { id: 'dog', name: '반려견 지도사', time: '1·2교시 (09:05~10:35)', room: '지구과학실', dog: true },
+    { id: 'fashion', name: '패션디자이너', time: '1·2교시 (09:05~10:35)', room: '물리실', dog: false },
+    { id: 'color', name: '퍼스널컬러', time: '3·4교시 (10:45~12:15)', room: '화학실', dog: false },
+    { id: 'bake', name: '베이킹&바리스타', time: '6·7교시 (14:00~15:30)', room: '기술가사실', dog: false },
   ];
   let open = false, busy = false;
 
@@ -267,7 +268,8 @@
     // 시간표: 시간 순(같은 시간은 장소 순)
     const order = t => parseInt(t, 10) || 99;
     $('tt').innerHTML = [...programs].sort((a, b) => order(a.time) - order(b.time))
-      .map(p => `<tr><td>${esc(p.time)}</td><td>${esc(p.room)}</td><td><b>${esc(p.name)}</b>${p.dog ? ' 🐶' : ''}</td></tr>`).join('');
+      .map(p => { const m = String(p.time).match(/^(.*?)\s*\((.+)\)$/); return { p, main: m ? m[1] : p.time, sub: m ? m[2] : '' }; })
+      .map(({ p, main, sub }) => `<tr><td>${esc(main)}${sub ? `<small>${esc(sub)}</small>` : ''}</td><td>${esc(p.room)}</td><td><b>${esc(p.name)}</b>${p.dog ? ' 🐶' : ''}</td></tr>`).join('');
 
     const picked = (document.querySelector('input[name=prog]:checked') || {}).value;
     $('progs').innerHTML = programs.map(p => {
