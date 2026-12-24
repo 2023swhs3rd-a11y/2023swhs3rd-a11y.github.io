@@ -20,11 +20,11 @@ const SHEET = { CONFIG: '설정', ROSTER: '학생명단', APPLY: '신청', SUMMA
 const APPLY_HEADER = ['신청 시각', '학번', '이름', '프로그램', '시간', '장소', '강아지 확인', '안내 동의', '출석', '비고'];
 const DEFAULT_PROGRAMS = [
   // id, 프로그램, 시간, 장소, 정원, 강아지 수업
-  ['crew', '항공승무원', '1·2교시', '화학실', 30, 'N'],
-  ['dog', '반려견 지도사', '1·2교시', '지구과학실', 30, 'Y'],
-  ['fashion', '패션디자이너', '1·2교시', '물리실', 30, 'N'],
-  ['color', '퍼스널컬러', '3·4교시', '화학실', 30, 'N'],
-  ['bake', '베이킹&바리스타', '5·6교시', '기술가사실', 30, 'N'],
+  ['crew', '항공승무원', '1·2교시 (09:05~10:35)', '화학실', 30, 'N'],
+  ['dog', '반려견 지도사', '1·2교시 (09:05~10:35)', '지구과학실', 30, 'Y'],
+  ['fashion', '패션디자이너', '1·2교시 (09:05~10:35)', '물리실', 30, 'N'],
+  ['color', '퍼스널컬러', '3·4교시 (10:45~12:15)', '화학실', 30, 'N'],
+  ['bake', '베이킹&바리스타', '6·7교시 (14:00~15:30)', '기술가사실', 30, 'N'],
 ];
 
 /* ───────── 처음 한 번: 시트 만들기 ───────── */
@@ -158,7 +158,7 @@ function doPost(e) {
     const ap = sheet_(SHEET.APPLY);
     const rows = ap.getLastRow() > 1 ? ap.getRange(2, 1, ap.getLastRow() - 1, 6).getValues() : [];
     const mine = rows.find(r => String(r[1]) === sid);
-    if (mine) return json_({ ok: false, code: 'dup', program: String(mine[3]), time: String(mine[4]), room: String(mine[5]) });
+    if (mine) { const t = now_(cfg, mine); return json_({ ok: false, code: 'dup', program: String(mine[3]), time: t.time, room: t.room }); }
 
     const count = rows.filter(r => String(r[3]) === p.name).length;
     if (count >= p.cap) return json_({ ok: false, code: 'full' });
@@ -204,7 +204,15 @@ function check_(sid, name) {
   const rows = ap.getLastRow() > 1 ? ap.getRange(2, 1, ap.getLastRow() - 1, 6).getValues() : [];
   const r = rows.find(x => String(x[1]) === sid && String(x[2]).replace(/\s+/g, '') === name);
   if (!r) return { ok: true, found: false };
-  return { ok: true, found: true, program: String(r[3]), time: String(r[4]), room: String(r[5]), date: config_().date };
+  const cfg = config_();
+  const t = now_(cfg, r);
+  return { ok: true, found: true, program: String(r[3]), time: t.time, room: t.room, date: cfg.date };
+}
+
+// 신청한 뒤 [설정]에서 시간·장소를 바꿨어도 학생에게는 지금 값을 보여 준다(프로그램 이름으로 찾고, 없으면 신청 때 값)
+function now_(cfg, row) {
+  const p = cfg.programs.find(x => x.name === String(row[3]));
+  return { time: p ? p.time : String(row[4]), room: p ? p.room : String(row[5]) };
 }
 
 function config_() {
