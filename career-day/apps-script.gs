@@ -84,11 +84,11 @@ function setup() {
     '="합계"', '=""', '=""', `=SUM(D2:D${n + 1})`, `=SUM(E2:E${n + 1})`, `=SUM(F2:F${n + 1})`, `=SUM(G2:G${n + 1})`,
   ]]);
   sm.getRange(n + 2, 1, 1, 7).setFontWeight('bold');
-  sm.getRange(n + 4, 1).setValue('· 학생 명단에 있는데 아직 신청하지 않은 학생은 [미신청] 탭에서 봅니다.');
+  sm.getRange(n + 4, 1).setValue('· 최종 명단: [명단_프로그램] 탭(담당교사·출석부). 희망 학생만 신청하는 행사라 미신청 명단은 만들지 않습니다.');
   sm.setFrozenRows(1);
 
   // 프로그램별 명단: 출석부로 그대로 인쇄할 수 있게 학번 순으로 정렬
-  const programs = cfg.getRange(2, 2, n, 1).getValues().map(r => String(r[0]));
+  const programs = cfg.getRange(2, 2, n, 1).getValues().map(r => String(r[0]).trim()).filter(Boolean); // 빈 줄은 건너뛴다
   programs.forEach(name => {
     const sh = sheet_('명단_' + name.replace(/[&\/\\?*\[\]:]/g, ''));
     sh.clear();
@@ -100,12 +100,6 @@ function setup() {
     sh.setFrozenRows(1);
   });
 
-  // 미신청: 학생명단에 있는데 신청 탭에 없는 학생(담임 안내용)
-  const un = sheet_('미신청');
-  un.clear();
-  un.getRange('A1').setFormula(
-    `=IFERROR(FILTER('${SHEET.ROSTER}'!A2:B, '${SHEET.ROSTER}'!A2:A<>"", ISNA(MATCH('${SHEET.ROSTER}'!A2:A&"", '${SHEET.APPLY}'!B2:B&"", 0))), "명단이 비어 있거나 모두 신청했습니다")`
-  );
   SpreadsheetApp.flush();
 }
 
