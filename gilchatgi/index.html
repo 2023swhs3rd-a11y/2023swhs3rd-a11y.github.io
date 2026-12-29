@@ -73,6 +73,14 @@
   .subj .pick { margin-top: 0; }
   @media (max-width: 600px) { .subj { grid-template-columns: 1fr; } .subj > span { padding-top: 0; } }
 
+  details.mockbox { margin-top: 20px; border: 1px solid var(--bon-line); border-radius: var(--bon-radius-sm); padding: 0 14px; }
+  details.mockbox[open] { padding-bottom: 14px; }
+  details.mockbox > summary { cursor: pointer; padding: 13px 0; font-weight: 700; color: var(--bon-text); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  details.mockbox > summary::-webkit-details-marker { display: none; }
+  details.mockbox > summary::after { content: "펼치기 ▾"; flex: none; font-weight: 500; font-size: .85rem; color: var(--bon-muted); }
+  details.mockbox[open] > summary::after { content: "접기 ▴"; }
+  details.mockbox > summary small { display: block; font-weight: 500; font-size: .85rem; color: var(--bon-muted); }
+  details.mockbox > summary em { flex: none; font-style: normal; font-weight: 500; font-size: .85rem; color: var(--bon-accent); margin-left: auto; }
   details.month { border: 1px solid var(--bon-line); border-radius: var(--bon-radius-sm); background: var(--bon-bg); }
   details.month + details.month { margin-top: 8px; }
   details.month summary { cursor: pointer; padding: 11px 14px; font-weight: 700; color: var(--bon-text); list-style: none; display: flex; justify-content: space-between; gap: 8px; }
@@ -257,9 +265,11 @@
       </div>
       <span class="hint">5등급제 등급만 적습니다(1.00 ~ 5.00). 1학년은 1학기 성적만 있어도 됩니다.</span>
 
-      <p class="f" style="margin:20px 0 6px;font-weight:700;color:var(--bon-text)">전국연합학력평가(모의고사) — 3·6·9·10월</p>
-      <span class="hint" style="margin-bottom:10px">성적표를 보고 적으세요. 국어·수학·통합사회·통합과학은 <b>백분위</b>를 적으면 <b>등급이 자동으로</b> 채워집니다(성적표와 다르면 고치세요). 영어는 <b>등급만</b> 적습니다.</span>
+      <details class="mockbox" id="mockbox">
+      <summary><span>모의고사 성적 <small>(선택) 안 적어도 신청할 수 있습니다</small></span> <em></em></summary>
+      <span class="hint" style="margin-bottom:10px">적고 싶은 달만 펼쳐서 적으세요. 성적표를 보고 적으세요. 국어·수학·통합사회·통합과학은 <b>백분위</b>를 적으면 <b>등급이 자동으로</b> 채워집니다(성적표와 다르면 고치세요). 영어는 <b>등급만</b> 적습니다.</span>
       <div id="mocks"></div>
+      </details>
     </fieldset>
 
     <fieldset id="fs4">
@@ -378,7 +388,7 @@
   $('subjects').innerHTML = Object.entries(SUBJECTS).map(([g, list]) => `<div class="subj"><span>${esc(g)}</span><div class="pick">${
     list.map(s => `<label><input type="checkbox" name="subj" data-group="${esc(g)}" value="${esc(s)}"> ${esc(s)}</label>`).join('')}</div></div>`).join('');
 
-  $('mocks').innerHTML = MONTHS.map((m, i) => `<details class="month"${i === 0 ? ' open' : ''} data-month="${m}"><summary>${m} 모의고사 <em></em></summary>
+  $('mocks').innerHTML = MONTHS.map(m => `<details class="month" data-month="${m}"><summary>${m} 모의고사 <em></em></summary>
     <table class="mk"><thead><tr><th scope="col">과목</th><th scope="col">백분위</th><th scope="col">등급</th></tr></thead><tbody>${
       MOCK_ROWS.map(([label, a, b]) => `<tr><td>${label}</td>
         <td>${a ? `<input type="number" inputmode="numeric" min="0" max="100" step="1" data-m="${m}" data-k="${a}" data-g="${b}" placeholder="0~100" aria-label="${m} ${label} 백분위">` : '<div class="na">등급만</div>'}</td>
@@ -406,7 +416,7 @@
         if (bad) out.push(`${pIn.closest('tr').firstElementChild.textContent} 백분위 ${pIn.value} → 보통 ${GilCard.gradeOf(pIn.value)}등급`);
       });
       dt.querySelector('.mk-warn').textContent = out.length ? `⚠ 백분위와 등급이 맞지 않아 보입니다: ${out.join(', ')}. 성적표를 다시 확인하세요(그대로 제출할 수 있습니다).` : '';
-      if (out.length) { dt.open = true; list.push(dt.dataset.month + ' ' + out.join(', ')); }
+      if (out.length) { dt.open = true; $('mockbox').open = true; list.push(dt.dataset.month + ' ' + out.join(', ')); }
     });
     return list;
   }
@@ -457,6 +467,8 @@
       const n = [...dt.querySelectorAll('input')].filter(i => i.value !== '').length;
       dt.querySelector('summary em').textContent = n ? `${n}칸 입력` : '';
     });
+    const all = [...document.querySelectorAll('#mocks input')].filter(i => i.value !== '').length;
+    $('mockbox').querySelector('summary em').textContent = all ? `${all}칸 입력` : '';
   }
 
   /* ───── 모으기 ───── */
@@ -540,6 +552,11 @@
     const [field, text] = ERR[code] || ERR.error;
     $('msg').className = 'msg is-bad'; $('msg').textContent = text;
     document.querySelectorAll('.is-err').forEach(e => e.classList.remove('is-err'));
+    if (code === 'mock') { // 접힌 칸 안의 잘못된 값이 보이도록 펼친다
+      const bad = [...document.querySelectorAll('#mocks input')].find(i => i.value !== '' && !i.checkValidity());
+      $('mockbox').open = true;
+      if (bad) { bad.closest('details').open = true; bad.classList.add('is-err'); bad.focus(); bad.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    }
     if (field && $(field)) {
       $(field).classList.add('is-err');
       const f = field === 'slots' ? $('slots').querySelector('input') : $(field);
@@ -574,10 +591,10 @@
     const months = MONTHS.filter(m => Object.values(d.mock[m] || {}).some(v => v !== ''));
     // 선발 때 "성실히 작성"을 보므로, 비워 둔 선택 항목을 알려 준다
     const items = [['희망 직업·계열', d.job], ['희망 대학', univ.length], ['내신 주요교과', d.gpaMain], ['내신 전교과', d.gpaAll],
-      ['모의고사', months.length], ['선택(예정) 과목', subj.length], ['강점', d.strong], ['보완할 점', d.weak]];
+      ['선택(예정) 과목', subj.length], ['강점', d.strong], ['보완할 점', d.weak]];
     const done = items.filter(([, v]) => v && String(v).trim() !== '' && v !== 0).length;
     const miss = items.filter(([, v]) => !(v && String(v).trim() !== '' && v !== 0)).map(([n]) => n);
-    const mockTable = !months.length ? '<p class="sm-none" style="margin:0">미작성</p>' : `<table class="sm-mock"><thead><tr><th></th>${MOCK_ROWS.map(([n]) => `<th>${n.replace('통합', '통합<br>')}</th>`).join('')}</tr></thead><tbody>${
+    const mockTable = !months.length ? '<p class="sm-none" style="margin:0">적지 않음 (선택 사항이라 그대로 제출해도 됩니다)</p>' : `<table class="sm-mock"><thead><tr><th></th>${MOCK_ROWS.map(([n]) => `<th>${n.replace('통합', '통합<br>')}</th>`).join('')}</tr></thead><tbody>${
       months.map(m => `<tr><th>${m}</th>${MOCK_ROWS.map(([, a, b]) => {
         const o = d.mock[m] || {}, p = a ? o[a] : '', g = o[b];
         if (!p && !g) return '<td>-</td>';
