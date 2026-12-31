@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png">
 <link rel="stylesheet" href="/assets/site.css?v=1">
-<link rel="stylesheet" href="card.css?v=2">
+<link rel="stylesheet" href="card.css?v=3">
 <style>
   :root { --bon-accent: #4338ca; --bon-max: 880px; --bad: #b91c1c; --warn: #b45309; }
   @media (prefers-color-scheme: dark) { :root { --bon-accent: #a5b4fc; --bad: #f87171; --warn: #fbbf24; } }
@@ -114,6 +114,15 @@
   .draft { margin: 8px 0 0; font-size: .82rem; color: var(--bon-muted); text-align: center; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
+  .closed { margin: 18px 0; padding: 28px 20px; text-align: center; border: 3px solid var(--bad); border-radius: var(--bon-radius); background: var(--bon-card); }
+  .closed h2 { margin: 0 0 10px; color: var(--bad); }
+  .closed p { margin: 6px 0; font-size: 1.05rem; }
+  .cres { margin: 12px 0 0; border: 1px solid var(--bon-line); border-radius: var(--bon-radius-sm); overflow: hidden; }
+  .cres > div { display: flex; gap: 12px; padding: 11px 14px; border-top: 1px solid var(--bon-line); }
+  .cres > div:first-child { border-top: 0; }
+  .cres dt { flex: 0 0 5.5em; color: var(--bon-muted); }
+  .cres dd { margin: 0; font-weight: 700; }
+  .cres .is-when dd { color: var(--bon-accent); font-size: 1.15rem; }
   .done { text-align: center; padding: 28px 20px; border: 3px solid var(--bon-accent); background: var(--bon-card); border-radius: var(--bon-radius); }
   .done h2 { margin: 0 0 10px; color: var(--bon-accent); }
   .done p { margin: 6px 0; }
@@ -185,7 +194,7 @@
       <dt>행사일시</dt><dd>2027.01.06.(수) 17:00~20:25 (6타임, 타임당 30분) <span class="slotline"><span>1타임 17:00</span> · <span>2타임 17:35</span> · <span>3타임 18:10</span> · <span>4타임 18:45</span> · <span>5타임 19:20</span> · <span>6타임 19:55</span></span></dd>
       <dt>장소</dt><dd>본교 1, 2학년 교실 및 특별실</dd>
       <dt>대상</dt><dd>본교 1, 2학년 학생 중 희망자</dd>
-      <dt>신청일시</dt><dd>2026.12.28.(월) 17:00 ~</dd>
+      <dt>신청일시</dt><dd>2026.12.28.(월) 17:00 ~ <b>2027.01.03.(일) 23:59 최종 마감</b></dd>
       <dt>신청방법</dt><dd>2026.12.28.(월) 발송되는 SMS 링크(이 페이지)를 통해 신청서 제출</dd>
       <dt>문의</dt><dd><a class="phone" href="tel:0319500107">031)950-0107</a> (09:00~17:00), <a href="mailto:jungsooj@korea.kr">jungsooj@korea.kr</a></dd>
     </dl>
@@ -193,12 +202,18 @@
       <li>원활한 상담을 위해 학생들이 작성한 상담신청서 및 성적자료, 학교생활기록부 등이 상담교사에게 일시적으로 제공될 수 있습니다. <b>모든 상담 자료는 상담 후 파기됩니다.</b></li>
       <li>제공 가능한 상담인원보다 신청이 많은 경우 <b>① 신청서를 성실히 작성한 학생 ② 학부모 동행 학생 ③ 1학기 길찾기 상담에 신청했으나 선발되지 않은 학생 ④ 2학년 학생</b> 순으로 우선 선발합니다. 1학기에 상담한 선생님과는 다시 배정하지 않습니다.</li>
       <li>상담 희망 타임은 배정에 참고하지만, <b>신청 인원과 상담 선생님 일정에 따라 희망 타임이 반영되지 않을 수 있습니다.</b> 확정된 상담 시각은 문자메시지로 알려 드립니다.</li>
-      <li><b>상담이 확정된 학생에게는 별도로 문자메시지(SMS)로 통보</b>합니다(상담 시각·장소 안내). 학생 연락처를 정확히 적어 주세요.</li>
+      <li><b>상담이 확정된 학생에게는 별도로 문자메시지(SMS)로 통보</b>합니다(상담 일시 안내). 학생 연락처를 정확히 적어 주세요.</li>
       <li>선발된 뒤 <b>연락 없이 불참하면 다음 길찾기 상담 신청이 제한</b>됩니다. 사정이 생기면 미리 진로진학부로 알려 주세요.</li>
       <li>학부모님이 상담에 참여하실 수 있습니다. (<b>학생만 ○ / 학생+학부모 ○ / 학부모만 ✕</b>) 다만 인원 조율과 예산 규정 등의 이유로 상담시간이 비교적 짧다(30분)는 점 양해 부탁드립니다.</li>
     </ol>
   </div>
-  <p class="state" id="state" aria-live="polite">신청 기간: 2026.12.28.(월) 17:00 ~</p>
+  <p class="state" id="state" aria-live="polite">신청 기간: 2026.12.28.(월) 17:00 ~ 2027.01.03.(일) 23:59 최종 마감</p>
+
+  <section class="closed" id="closed" hidden>
+    <h2>신청이 마감되었습니다</h2>
+    <p>추가 신청을 원하시는 경우 <a class="phone" href="tel:0319500107">031-950-0107</a>로 연락바랍니다.</p>
+    <p class="hint">이미 신청한 학생은 아래 "내 신청 확인"에서 제출 여부를 볼 수 있습니다.</p>
+  </section>
 
   <form id="form" novalidate>
     <fieldset id="fs1">
@@ -309,8 +324,8 @@
     <div class="done" id="done"></div>
   </section>
 
-  <section class="chkbox" aria-labelledby="chk-h">
-    <div class="bon-sec"><h2 id="chk-h">내 신청 확인</h2><p>제출 여부와, 발표 뒤에는 선발 결과를 봅니다.</p></div>
+  <section class="chkbox" id="check" aria-labelledby="chk-h">
+    <div class="bon-sec"><h2 id="chk-h">내 신청 확인</h2><p>신청서 제출 여부를 확인합니다. 배정 발표 뒤에는 상담 일시도 볼 수 있습니다.</p></div>
     <form class="card" id="checkform" novalidate style="margin-top:0">
       <div class="grid c3">
         <label class="f">학번 <input type="text" id="csid" inputmode="numeric" maxlength="5" autocomplete="off"></label>
@@ -319,6 +334,7 @@
       </div>
       <button class="btn ghost" type="submit">확인하기</button>
       <p class="msg" id="cmsg" role="status"></p>
+      <dl class="cres" id="cres" aria-live="polite" hidden></dl>
     </form>
   </section>
 
@@ -342,7 +358,7 @@
   </div>
 </dialog>
 
-<script src="card.js?v=2"></script>
+<script src="card.js?v=3"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -435,16 +451,22 @@
     return `${o.year}.${o.month}.${o.day}.(${o.weekday}) ${o.hour}:${o.minute}`;
   };
   let open = false;
+  // 마감: 신청서를 감추고 안내를 보여 준다(적던 내용은 이 기기에 남아 있다)
+  function close() { open = false; if ($('preview').open) $('preview').close(); $('form').hidden = true; $('closed').hidden = false; }
   async function load() {
     const s = $('state');
-    if (!END) { s.textContent = '신청 기간: 2026.12.28.(월) 17:00 ~ · 아직 준비 중입니다.'; s.className = 'state is-bad'; return; }
+    if (!END) { s.textContent = '신청 기간: 2026.12.28.(월) 17:00 ~ 2027.01.03.(일) 23:59 · 아직 준비 중입니다.'; s.className = 'state is-bad'; return; }
     try {
       const d = await (await fetch(END + '?action=status', { cache: 'no-store' })).json();
       if (!d.ok) throw 0;
       const p = `신청 기간: ${d.start ? fmt(d.start) : ''} ~${d.end ? ' ' + fmt(d.end) : ''}`;
       if (d.start && d.now < d.start) { open = false; s.textContent = `${p} · 아직 시작 전입니다. 미리 작성해 두면 이 기기에 저장되고, 시작 뒤 제출할 수 있습니다.`; s.className = 'state is-bad'; }
-      else if (d.end && d.now > d.end) { open = false; s.textContent = `${p} · 신청이 끝났습니다.`; s.className = 'state is-bad'; }
-      else { open = true; s.textContent = `${p} · 지금 제출할 수 있습니다.`; s.className = 'state'; }
+      else if (d.end && d.now > d.end) { s.textContent = `${p} · 신청이 마감되었습니다.`; s.className = 'state is-bad'; close(); }
+      else {
+        open = true; s.textContent = `${p}${d.end ? ' 최종 마감' : ''} · 지금 제출할 수 있습니다.`; s.className = 'state';
+        // 화면을 켜 둔 채 마감 시각이 지나면 바로 마감 안내로 바꾼다
+        if (d.end && d.end - d.now < 2e9) setTimeout(load, d.end - d.now + 1500);
+      }
     } catch (e) { s.textContent = '신청 상태를 불러오지 못했습니다. 잠시 뒤 새로 고침해 주세요.'; s.className = 'state is-bad'; }
   }
 
@@ -542,7 +564,7 @@
     roster: ['sid', '학번과 이름이 학생 명단과 맞지 않습니다. 오타를 확인하고, 그래도 안 되면 진로진학부(031-950-0107)로 문의하세요.'],
     dup: ['sphone', '이미 이 학번으로 낸 신청서가 있습니다. 고쳐서 다시 내려면 처음 적은 학생 연락처와 같아야 합니다.'],
     notyet: [null, '아직 신청 시작 전입니다. 2026.12.28.(월) 17:00부터 제출할 수 있습니다. 작성한 내용은 이 기기에 저장되어 있습니다.'],
-    closed: [null, '신청이 끝났습니다.'],
+    closed: [null, '신청이 마감되었습니다. 추가 신청을 원하시는 경우 031-950-0107로 연락바랍니다.'],
     busy: [null, '신청이 몰려 잠시 밀렸습니다. 10초쯤 뒤 다시 눌러 주세요. 작성한 내용은 그대로 있습니다.'],
     bad: [null, '잘못된 요청입니다. 새로 고침 뒤 다시 해 주세요(작성 내용은 저장되어 있습니다).'],
     error: [null, '처리 중 문제가 생겼습니다. 잠시 뒤 다시 해 주세요.'],
@@ -664,14 +686,17 @@
     try {
       d.website = $('website').value;
       const r = await (await fetch(END, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'apply', ...d }) })).json();
-      if (!r.ok) return fail(r.code);
+      if (!r.ok) {
+        if (r.code === 'closed') { close(); $('closed').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+        return fail(r.code);
+      }
       $('form').hidden = true;
       $('donesec').hidden = false;
       $('done').innerHTML = `<h2>✅ 신청서가 ${r.updated ? '수정되었습니다' : '제출되었습니다'}</h2>
         <p><b>${esc(d.sid)} ${esc(d.name)}</b> · ${d.attend === 'both' ? '학생 + 학부모' : '학생만'} 참여 · 1순위 ${esc(slotText(d.first))}</p>
         <p>${r.updated ? '수정' : '제출'} 시각 ${esc(r.at)}</p>
         <p class="hint"><b>상담이 확정되면 적어 주신 학생 연락처로 별도 문자메시지(SMS)를 보냅니다.</b> 희망 타임은 신청 인원과 상담 선생님 일정에 따라 반영되지 않을 수 있습니다. 신청이 많으면 성실히 작성한 학생, 학부모 동행 학생, 1학기에 선발되지 않은 학생, 2학년 학생 순으로 우선 선발합니다.<br>
-        신청 기간 안에는 같은 학번·학생 연락처로 다시 내면 새 내용으로 고쳐집니다.</p>
+        최종 마감(2027.01.03.(일) 23:59) 전에는 같은 학번·학생 연락처로 다시 내면 새 내용으로 고쳐집니다.</p>
         <button type="button" class="btn ghost" id="again" style="max-width:260px;margin:14px auto 0">신청서 고치기</button>`;
       $('again').addEventListener('click', () => { $('form').hidden = false; $('donesec').hidden = true; $('form').scrollIntoView({ behavior: 'smooth' }); });
       $('donesec').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -686,19 +711,21 @@
     e.preventDefault();
     const m = $('cmsg');
     if (!END) { m.className = 'msg is-bad'; m.textContent = '아직 신청을 받지 않습니다.'; return; }
-    m.className = 'msg'; m.textContent = '확인하는 중…';
+    m.className = 'msg'; m.textContent = '확인하는 중…'; $('cres').hidden = true;
     try {
       const r = await (await fetch(END, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'check', sid: $('csid').value.trim(), name: $('cname').value.trim(), sphone: $('cphone').value.trim() }) })).json();
       if (!r.ok) { m.className = 'msg is-bad'; m.textContent = (ERR[r.code] || ERR.error)[1]; return; }
       if (!r.found) { m.className = 'msg is-bad'; m.textContent = '이 학번·이름·연락처로 들어온 신청서가 없습니다.'; return; }
-      let t = `신청서 제출 확인: ${r.at} 제출${r.edited ? ` (${r.edited} 수정)` : ''} · ${r.attend} 참여.`;
-      if (r.result) {
-        t += r.result.selected
-          ? ` 🎉 상담 대상으로 선발되었습니다.${r.result.time ? ' 시각: ' + r.result.time + '.' : ''}${r.result.room ? ' 장소: ' + r.result.room + '.' : ''}`
-          : ' 아쉽게도 이번 상담 대상에 선발되지 않았습니다.';
-        if (r.result.note) t += ' ' + r.result.note;
-      } else t += ' 상담이 확정되면 별도 문자메시지(SMS)로 알려 드립니다.';
+      const when = r.result && r.result.selected && r.result.time ? `2027.01.06.(수) ${r.result.time.replace(/^\d타임\s*/, '')}` : '';
+      const rowsOut = [['학번·이름', `${$('csid').value.trim()} ${$('cname').value.trim()}`], ['제출', r.at + (r.edited ? ` (${r.edited} 수정)` : '')], ['상담 참여', r.attend]];
+      let t = '신청서가 정상적으로 제출되어 있습니다.';
+      if (!r.result) { rowsOut.push(['상담 일시', '배정 중']); t += ' 상담이 확정되면 별도 문자메시지(SMS)로 알려 드립니다.'; }
+      else if (r.result.selected) { rowsOut.push(['상담 일시', when || '확정 중']); t = '상담이 확정되었습니다.'; }
+      else t = '아쉽게도 이번 상담 대상에 선발되지 않았습니다.';
+      if (r.result && r.result.note) t += ' ' + r.result.note;
+      $('cres').innerHTML = rowsOut.map(([k, x]) => `<div${k === '상담 일시' ? ' class="is-when"' : ''}><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join('');
+      $('cres').hidden = false;
       m.className = 'msg is-ok'; m.textContent = t;
     } catch (err) { m.className = 'msg is-bad'; m.textContent = ERR.net[1]; }
   });

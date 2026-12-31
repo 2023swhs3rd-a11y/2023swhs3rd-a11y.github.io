@@ -9,6 +9,7 @@
          at, time, room, teacher }          ← 아래 넷은 선생님용 카드에만 있다
     opt: { memo: true }  상담 메모 칸을 붙인다(선생님용)
   window.GilCard.wrap(html) / fit(box) → 좁은 화면에서 카드를 종이 모양 그대로 줄여 보여 준다
+  window.GilCard.fitPage(box) → 인쇄 직전에 불러, 카드마다 A4 한 쪽에 들어가게 맞춘다
   window.GilCard.gradeOf(백분위) → 9등급제 기준 대략의 등급(1~9)
   window.GilCard.gradeFits(백분위, 등급) → 성적표에서 나올 수 있는 조합이면 true
 */
@@ -52,7 +53,7 @@
 
     return `<article class="gc-card">
   <header class="gc-head">
-    <div><p class="gc-kicker">봉일천고등학교 진로진학부</p><h2>2027 진로진학 길찾기 상담카드</h2></div>
+    <div><p class="gc-kicker">봉일천고등학교 진로진학부 · 상담일 2027.01.06.(수)</p><h2>2027 진로진학 길찾기 상담카드</h2></div>
     <dl class="gc-slot">
       <div><dt>상담 시각</dt><dd>${val(d.time)}</dd></div>
       <div><dt>장소</dt><dd>${val(d.room)}</dd></div>
@@ -94,7 +95,23 @@
       w.style.height = k < 1 ? `${c.offsetHeight * k}px` : '';
     });
   }
+  // 인쇄용: 긴 글을 쓴 학생도 카드 한 장이 A4 한 쪽(여백 12mm)에 들어가게, 넘치는 카드만 조금 줄인다
+  function fitPage(box) {
+    const W = 186 / 25.4 * 96, H = 270 / 25.4 * 96;
+    box.querySelectorAll('.gc-fit').forEach(w => {
+      const c = w.firstElementChild;
+      const t = document.createElement('div');
+      t.className = 'gc-measure';
+      const m = c.cloneNode(true);
+      m.style.cssText = '';
+      t.appendChild(m); document.body.appendChild(t);
+      let k = 1;
+      for (; k > 0.45; k -= 0.02) { t.style.width = `${W / k}px`; if (m.offsetHeight * k <= H) break; }
+      t.remove();
+      c.style.zoom = ''; c.style.setProperty('--gc-zoom', k.toFixed(2));
+    });
+  }
   const wrap = html => `<div class="gc-fit">${html}</div>`;
 
-  window.GilCard = { render, fit, wrap, gradeOf, gradeFits, MONTHS, SUBJECT_GROUPS };
+  window.GilCard = { render, fit, fitPage, wrap, gradeOf, gradeFits, MONTHS, SUBJECT_GROUPS };
 })();

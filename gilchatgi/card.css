@@ -36,9 +36,13 @@
 .gc-fit { overflow: hidden; }
 .gc-fit > .gc-card { width: 760px; max-width: none; transform-origin: top left; }
 
+/* 인쇄 크기 재기용(card.js 의 GilCard.fitPage): 인쇄 때와 같은 글자 크기로 화면 밖에서 높이를 잰다 */
+.gc-measure { position: absolute; left: -9999px; top: 0; visibility: hidden; }
+.gc-measure .gc-card { border: 0; box-shadow: none; max-width: none; width: 100%; padding: 0; font-size: 11.5px; }
+
 @media print {
   .gc-fit { height: auto !important; overflow: visible; }
-  .gc-fit > .gc-card { width: 100%; transform: none !important; }
+  .gc-fit > .gc-card { width: 100%; transform: none !important; zoom: var(--gc-zoom, 1); }
   .gc-card { border: 0; box-shadow: none; border-radius: 0; max-width: none; padding: 0; font-size: 11.5px; }
   .gc-card + .gc-card, .gc-break { break-before: page; }
   .gc-t, .gc-t tr { break-inside: avoid; }
